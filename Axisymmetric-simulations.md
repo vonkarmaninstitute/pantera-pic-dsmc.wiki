@@ -2,7 +2,9 @@ Positions and velocities in Pantera are always stored in 3D cartesian coordinate
 
 ## Fundamental idea
 
-The idea for axisymmetric simulations is to keep storing the velocities and positions in cartesian coordinates, such that the cell sorting and collision procedures remain valid. In Pantera then, we assume $`x`$ as the symmetry axis, $`y`$ as the radial coordinate (this means that nothing should be defined such that  $`y<0`$), and  $`z`$ as the azimuthal coordinate, although internally measured in linear rather than angular units. Now, the following procedures require a special treatment:
+![Axisymmetric_simulations_cylinder_with_particles.svg](uploads/c742b06d48a1a85581c6026cc2850a2c/Axisymmetric_simulations_cylinder_with_particles.svg)
+
+The idea for axisymmetric simulations is to keep storing the velocities and positions in cartesian coordinates, such that the cell sorting and collision procedures remain valid. In Pantera then, we assume $`x`$ as the symmetry axis, $`y`$ as the radial coordinate (this means that nothing should be defined such that  $`y<0`$), and  $`z`$ as the azimuthal coordinate, although internally measured in linear rather than angular units. Now we have to be cautious because the following procedures require a special treatment:
 
 - Injection of particles from [faces of the simulation box] or from [line sources]
 - Movement of the particles and collision checking with [faces of the simulation box] or with [internal walls]
