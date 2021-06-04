@@ -1,6 +1,6 @@
 ## Introduction
 
-Pantera is a [https://en.wikipedia.org/wiki/Particle-in-cell](PIC)-[https://en.wikipedia.org/wiki/Direct_simulation_Monte_Carlo](DSMC) code jointly developed at the [https://www.vki.ac.be/](von Karman Institute for Fluid Dynamics) and at the [https://www.aero.polimi.it/it/](Dipartimento di Scienze e Tecnologie Aerospaziali) of the Politecnico di Milano. It is a tool for the numerical simulation of reacting, ionized flows in thermal and chemical nonequilibrium. Currently, Pantera can simulate 1D, 2D, and 2D axisymmetric flows.
+Pantera is a [PIC](https://en.wikipedia.org/wiki/Particle-in-cell)-[DSMC](https://en.wikipedia.org/wiki/Direct_simulation_Monte_Carlo) code jointly developed at the [von Karman Institute for Fluid Dynamics](https://www.vki.ac.be/) and at the [Dipartimento di Scienze e Tecnologie Aerospaziali](https://www.aero.polimi.it/it/) of Politecnico di Milano. It is a tool for the numerical simulation of reacting, ionized flows in thermal and chemical nonequilibrium. Currently, Pantera can simulate 1D, 2D, and 2D axisymmetric flows.
 
 ## History
 
@@ -16,7 +16,7 @@ You are very welcome to contribute to Pantera! Please try to keep the programmin
 REMINDER:
 Remember to write real numbers with a decimal, or at least a dot, as "2.", not just "2". Fortran is not Matlab and you will introduce a bug. Also mind divisions when integers are involved. You may get a zero where you naively expected a real number. Convert integers to reals for divisions.
 
-But most importantly, always follow the [https://en.wikipedia.org/wiki/KISS_principle](KISS principle): Keep It Simple, Stupid.
+But most importantly, always follow the [KISS principle](https://en.wikipedia.org/wiki/KISS_principle): Keep It Simple, Stupid.
 
 Keep in mind our aim:
 - We want Pantera to grow in power and allow to run (reasonably) complex and heavy simulations;
@@ -32,7 +32,7 @@ The development of this wiki was started in September 2020 as an evolving docume
 ## Credits and Who's who?
 
 - Federico Bariselli is currently a postdoc at Politecnico di Milano, working on laser-gas interaction for ultrashort laser pulses. He worked mainly on the parallelization of the early version of Pantera and implementation of collision routines.
-- [http://boccelliengineering.altervista.org/](Stefano Boccelli) has just defended his PhD thesis 🥳 on "Moment Methods for Non-Equilibrium Low-Temperature Plasmas with Application to Electric Propulsion". He worked extensively on Pantera and used it for verification of his results with Moment Methods. Most importantly he created the beautiful ascii art logo that you see whenever you launch the code!
+- [Stefano Boccelli](http://boccelliengineering.altervista.org/) has just defended his PhD thesis 🥳 on "Moment Methods for Non-Equilibrium Low-Temperature Plasmas with Application to Electric Propulsion". He worked extensively on Pantera and used it for verification of his results with Moment Methods. Most importantly he created the beautiful ascii art logo that you see whenever you launch the code!
 - Hermes Scandelli is currently a PhD student in Paris. He worked on coupling Pantera to an SPH solver to study atmospheric entry ablation, in collaboration with Federico.
-- Pietro Parodi is currently a PhD student at VKI and KU Leuven, working on the "Modeling and simulation of air plasmas using particle methods applied to Air-Breathing Electric Propulsion". He worked on Pantera during his Research Master at VKI, implementing multispecies capabilities, collisional routines, and the explicit Poisson solver. He's currently working on a more advanced implicit solver (see, for instance, [https://arxiv.org/abs/1602.06326](Lapenta 2016)) for plasma flows, to be later implemented in Pantera.
+- Pietro Parodi is currently a PhD student at VKI and KU Leuven, working on the "Modeling and simulation of air plasmas using particle methods applied to Air-Breathing Electric Propulsion". He worked on Pantera during his Research Master at VKI, implementing multispecies capabilities, collisional routines, and the explicit Poisson solver. He's currently working on a more advanced implicit solver (see, for instance, [Lapenta 2016](https://arxiv.org/abs/1602.06326)) for plasma flows, to be later implemented in Pantera.
 - Matilde Cacopardi is a Master student at PoliMi, working on coupling rigid-body physics with particle dynimics in Pantera, for a wide range of possible applications.
