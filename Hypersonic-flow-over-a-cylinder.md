@@ -2,24 +2,24 @@
 
 This is a basic tutorial on the use of the DSMC functionality of Pantera. For more tutorials, visit the [tutorials page](Tutorials).
 
-The test case under study is the 2D hypersonic flow of argon over a cylinder. It is inspired by the results shown in the [PhD thesis of Andrew J. Lofthouse](https://ngpdlab.engin.umich.edu/files/papers/Lofthouse.pdf). The case selected has $\text{Kn}_\infty=0.25$, $\text{M}_\infty=25$. The simulation parameters and boundary conditions are summarized in the following tables.
+The test case under study is the 2D hypersonic flow of argon over a cylinder. It is inspired by the results shown in the [PhD thesis of Andrew J. Lofthouse](https://ngpdlab.engin.umich.edu/files/papers/Lofthouse.pdf). The case selected has $`\text{Kn}_\infty=0.25`$, $`\text{M}_\infty=25`$. The simulation parameters and boundary conditions are summarized in the following tables.
 
 
 | Boundary conditions| |
 | --- | --- |
-| $\text{Kn}_\infty$ | 0.25 |
-| $n_\infty$ | 1.699e19 m<sup>-3</sup> |
-| $M_\infty$ | 25 |
-| $U_\infty$ | 6585 m/s |
-| $T_\infty$ | 200 K |
-| $T_w$ | 1500 K |
+| $`\text{Kn}_\infty`$ | 0.25 |
+| $`n_\infty`$ | 1.699e19 m<sup>-3</sup> |
+| $`M_\infty`$ | 25 |
+| $`U_\infty`$ | 6585 m/s |
+| $`T_\infty`$ | 200 K |
+| $`T_w`$ | 1500 K |
 
 
 | Gas parameters | |
 | --- | --- |
-| $d_\text{ref}$ | 3.595e-10 m |
-| $\omega$ | 0.734 |
-| $T_\text{ref}$ | 1000 K |
+| $`d_\text{ref}`$ | 3.595e-10 m |
+| $`\omega`$ | 0.734 |
+| $`T_\text{ref}`$ | 1000 K |
 
 
 | Simulation parameters | |
@@ -35,19 +35,19 @@ Considering that a density ratio of about 30 and a maximum translational tempera
 
 The mean free path, (computed ''a posteriori'' in Paraview using the final result):
 
-$\lambda = \dfrac{1}{\sqrt{2}\pi d_\text{ref}^2 n \left( \dfrac{T_\text{ref}}{T_\text{tr}} \right)^{\omega-\frac{1}{2}}} \approx 5\text{ mm}$
+$`\lambda = \dfrac{1}{\sqrt{2}\pi d_\text{ref}^2 n \left( \dfrac{T_\text{ref}}{T_\text{tr}} \right)^{\omega-\frac{1}{2}}} \approx 5\text{ mm}`$
 
 The mean collision time:
 
-$\tau = \dfrac{1}{\sqrt{2}\pi d_\text{ref}^2 n \left( \dfrac{T_\text{ref}}{T_\text{tr}} \right)^{\omega-1} \sqrt{\dfrac{8kT_\text{ref}}{\pi m}} } \approx 5\times 10^{-6}\text{ s}$
+$`\tau = \dfrac{1}{\sqrt{2}\pi d_\text{ref}^2 n \left( \dfrac{T_\text{ref}}{T_\text{tr}} \right)^{\omega-1} \sqrt{\dfrac{8kT_\text{ref}}{\pi m}} } \approx 5\times 10^{-6}\text{ s}`$
 
 We can verify that our numerical parameters can guarantee accurate results:
 
-$\Delta x = 5 \text{ mm} \approx \lambda$ ! Should actually be a bit finer.
+$`\Delta x = 5 \text{ mm} \approx \lambda`$ ! Should actually be a bit finer.
 
-$\Delta t = 10^{-6} \text{ s} < \tau/5$
+$`\Delta t = 10^{-6} \text{ s} < \tau/5`$
 
-$U_\infty \Delta t = 6.5 \text{ mm} \approx \Delta x$
+$`U_\infty \Delta t = 6.5 \text{ mm} \approx \Delta x`$
 
 ## Pantera input files
 
@@ -145,13 +145,13 @@ Perform_checks:
     .FALSE.
 ~~~
 
-<code>Fnum:</code> specify the macroparticle weight (how many real particles a simulated particle represents).
+`Fnum:` specify the macroparticle weight (how many real particles a simulated particle represents).
 
-<code>Stats_every:</code> input the interval at which you want information printed to stdout.
+`Stats_every:` input the interval at which you want information printed to stdout.
 
-<code>Dump_part_every:</code> input the interval at which you want to dump all simulated particles to file (careful! the file could be very large).
+`Dump_part_every:` input the interval at which you want to dump all simulated particles to file (careful! the file could be very large).
 
-<code>Dump_grid_start:</code>, <code>Dump_grid_avgevery:</code>, <code>Dump_grid_numavgs:</code> specify at which time step you want the averaging to start, the interval at which it should happen, and the number of time steps that should be averaged before the result is written to file. In the example, the first file will be written at time step 6000, and will be the result of the average of timesteps 2000, 2010, 2020, 2030,..., 5990, 6000. Thus a total of 400 averaged fields.
+`Dump_grid_start:`, `Dump_grid_avgevery:` `Dump_grid_numavgs:` specify at which time step you want the averaging to start, the interval at which it should happen, and the number of time steps that should be averaged before the result is written to file. In the example, the first file will be written at time step 6000, and will be the result of the average of timesteps 2000, 2010, 2020, 2030,..., 5990, 6000. Thus a total of 400 averaged fields.
 
 ### Gas properties
 
@@ -225,10 +225,10 @@ Ar   3.595E-10    0.734  1000.0  1.0
 ~~~
 Where the parameters are:
 - Name of the species (as previously defined in the species file)
-- $d_\text{ref}$
-- $\omega$
-- $T_\text{ref}$
-- $\alpha$
+- $`d_\text{ref}`$
+- $`\omega`$
+- $`T_\text{ref}`$
+- $`\alpha`$
 
 ~~~
 ! ========= Initial particle seed ===================
@@ -313,9 +313,9 @@ Partition_num_blocks:
     3  3
 ~~~
 
-Line sources and Walls have a side that should face towards the flow part of the domain. Specifically, if a segment is defined by the points $\mathbf{P}_1(x_1, y_1)$ and $\mathbf{P}_2(x_2, y_2)$, the normal $\mathbf{n}$ of the segment should point towards the flow region. The normal is found as:
+Line sources and Walls have a side that should face towards the flow part of the domain. Specifically, if a segment is defined by the points $`\mathbf{P}_1(x_1, y_1)`$ and $`\mathbf{P}_2(x_2, y_2)`$, the normal $`\mathbf{n}`$ of the segment should point towards the flow region. The normal is found as:
 
-$\mathbf{n}=(\mathbf{P}_2-\mathbf{P}_1)\times \hat{\mathbf{z}}$
+$`\mathbf{n}=(\mathbf{P}_2-\mathbf{P}_1)\times \hat{\mathbf{z}}`$
 
 Coordinates for wall points can be generated, for instance, using a Python script. The example was generated using the following:
 
