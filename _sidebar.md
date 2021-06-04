@@ -4,5 +4,5 @@
 - [Tutorials](Tutorials)
   - [Using Git](Basics of Git Version Control)
   - [Hypersonic flow over a cylinder](Hypersonic flow over a cylinder)
-- [Further details]
+- Further details
   - [Axisymmetric simulations](Axisymmetric simulations)
