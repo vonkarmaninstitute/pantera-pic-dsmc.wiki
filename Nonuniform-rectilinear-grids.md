@@ -1,6 +1,6 @@
 It is possible to use nonuniform rectilinear grids in Pantera. These are structured Cartesian grids where the spacing between nodes is allowed to change.
 
-## Example grid file
+## Format of the grid file
 
 The grid file should be formatted as follows:
 ```
