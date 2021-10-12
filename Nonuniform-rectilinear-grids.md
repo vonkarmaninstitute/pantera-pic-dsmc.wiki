@@ -11,6 +11,7 @@ The grid file should be formatted as follows:
 [number of cells in Z (= 1)]
 [array of Z coordinates of nodes]
 ```
+Note that the node coordinates should be listed in increasing value and not repeated.
 
 For example:
 ```
