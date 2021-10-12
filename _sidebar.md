@@ -6,3 +6,4 @@
   - [Hypersonic flow over a cylinder](Hypersonic flow over a cylinder)
 - Further details
   - [Axisymmetric simulations](Axisymmetric simulations)
+  - [Nonuniform rectilinear grids](Nonuniform rectilinear grids)
