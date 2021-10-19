@@ -6,4 +6,5 @@
   - [Hypersonic flow over a cylinder](Hypersonic flow over a cylinder)
 - Further details
   - [Axisymmetric simulations](Axisymmetric simulations)
+  - [Radial particle weighting](Radial particle weighting)
   - [Nonuniform rectilinear grids](Nonuniform rectilinear grids)
