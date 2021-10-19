@@ -8,3 +8,4 @@ Users please use the "issues" menu of GitLab and open a new issue.
 - [ ] UMFPACK works on the root process only. We should use a parallel solver such as MUMPS. We should investigate interfacing with more popular libraries like PETSc.
 - [ ] In the `pantera-implicit` branch, the mass matrix stores all nodes, but only a N-by-3 matrix is in theory required.
 - [ ] Multiple initializations in different domain regions.
+- [ ] Optionally write output data in VTK binary files.
