@@ -12,12 +12,12 @@ ii) We keep the same total number of particles that we would have in the uniform
 
 These conditions translate in the following constraints for the weights $`W_{p,i}`$ in a simulation with uniform density $`n`$:
 
-i) $`n W_{p,i} V_i = n W_{p,j} V_j \implies W_{p,i} V_i = W_{p,j} V_j = K`$
+i) $`\dfrac{n  V_i}{W_{p,i}} = \dfrac{n V_j}{W_{p,j}} \implies \dfrac{V_i}{W_{p,i}} = \dfrac{V_j}{W_{p,j}} = K`$
 
 Where $`K`$ is clearly a constant.
 
-ii) $`n W_p V_\text{tot} = n \sum_i W_{p,i} V_i \implies W_p V_\text{tot} = \sum_i W_{p,j} V_j =  N_y K`$
+ii) $`n \dfrac{V_\text{tot}}{W_p} = n \sum_i \dfrac{V_i}{W_{p,i}} \implies \dfrac{V_\text{tot}}{W_p} = \sum_i \dfrac{V_j}{W_{p,j}} =  N_y K`$
 
 From these conditions, the cell weight that should be chosen is:
 
-$`W_{p,i} = \dfrac{K}{V_i} = \dfrac{W_p V_\text{tot}}{N_y V_i} = \dfrac{W_p}{N_y} \dfrac{(y_{\text{max}}^2-y_{\text{min}}^2)}{ (y_{\text{max},i}^2-y_{\text{min},i}^2)}`$
+$`W_{p,i} = \dfrac{V_i}{K} = \dfrac{V_i N_y W_p}{V_\text{tot}} = W_p N_y \dfrac{ (y_{\text{max},i}^2-y_{\text{min},i}^2)}{(y_{\text{max}}^2-y_{\text{min}}^2)}`$
