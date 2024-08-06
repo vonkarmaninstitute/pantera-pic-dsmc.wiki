@@ -1,3 +1,5 @@
+Welcome to the wiki.
+
 ## Introduction
 
 Pantera is a [PIC](https://en.wikipedia.org/wiki/Particle-in-cell)-[DSMC](https://en.wikipedia.org/wiki/Direct_simulation_Monte_Carlo) code jointly developed at the [von Karman Institute for Fluid Dynamics](https://www.vki.ac.be/) and at the [Dipartimento di Scienze e Tecnologie Aerospaziali](https://www.aero.polimi.it/it/) of Politecnico di Milano. It is a tool for the numerical simulation of reacting, ionized flows in thermal and chemical nonequilibrium. Currently, Pantera can simulate 1D, 2D, and 2D axisymmetric flows.
@@ -27,12 +29,14 @@ Please, comment thoroughly the code. You will forget what you did and will need 
 
 ## About the wiki
 
-The development of this wiki was started in September 2020 as an evolving documentation for the software. Moreover, everyone is invited to contribute to the wiki by writing pages about the methods they implemented in Pantera. Addition of verification test cases and related references is always welcome. In this way, the wiki can become a true learning portal on rarefied and plasma flows based on the experience of the contributors, in addition to a basic User's Guide.
+The development of this wiki was started in September 2020 as an evolving documentation for the software. Everyone is invited to contribute to the wiki by writing pages about the methods they implemented in Pantera. Addition of verification test cases and related references is always welcome. In this way, the wiki can become a true learning portal on rarefied and plasma flows based on the experience of the contributors, in addition to a basic User's Guide.
 
 ## Credits and Who's who?
 
-- Federico Bariselli is currently a postdoc at Politecnico di Milano, working on laser-gas interaction for ultrashort laser pulses. He worked mainly on the parallelization of the early version of Pantera and implementation of collision routines.
-- [Stefano Boccelli](http://boccelliengineering.altervista.org/) has just defended his PhD thesis 🥳 on "Moment Methods for Non-Equilibrium Low-Temperature Plasmas with Application to Electric Propulsion". He worked extensively on Pantera and used it for verification of his results with Moment Methods. Most importantly he created the beautiful ascii art logo that you see whenever you launch the code!
-- Hermes Scandelli is currently a PhD student in Paris. He worked on coupling Pantera to an SPH solver to study atmospheric entry ablation, in collaboration with Federico.
-- Pietro Parodi is currently a PhD student at VKI and KU Leuven, working on the "Modeling and simulation of air plasmas using particle methods applied to Air-Breathing Electric Propulsion". He worked on Pantera during his Research Master at VKI, implementing multispecies capabilities, collisional routines, and the explicit Poisson solver. He's currently working on a more advanced implicit solver (see, for instance, [Lapenta 2016](https://arxiv.org/abs/1602.06326)) for plasma flows, to be later implemented in Pantera.
-- Matilde Cacopardi is a Master student at PoliMi, working on coupling rigid-body physics with particle dynimics in Pantera, for a wide range of possible applications.
+- Federico Bariselli is currently Research Engineer at VKI. His expertise is mainly in rarefied gas and plasma dynamics, atmospheric entry flows and their chemistry, with particular application to meteors. He worked on the parallelization of the early version of Pantera and implementation of collision routines.
+- [Stefano Boccelli](http://boccelliengineering.altervista.org/), former VKI PhD, is currently at NASA Goddard SFC. He worked extensively on Pantera and used it for verification of his results obtained with Moment Methods. Most importantly he created the beautiful ascii art logo that you see whenever you launch the code!
+- Pietro Parodi is currently a PhD researcher at VKI and KU Leuven, working on the "Modeling and simulation of air plasmas using particle methods applied to Air-Breathing Electric Propulsion". He worked on Pantera during his Research Master at VKI, implementing multispecies capabilities, collisional routines, and the explicit Poisson solver. His research interest in numerics focuses on (semi-)implicit solvers (see, for instance, [Lapenta 2016](https://arxiv.org/abs/1602.06326)) for plasma flows, which are implemented in Pantera.
+- Jan Skácel is a PhD student at VKI and Masaryk University (Brno, CZ). His thesis topic is space platform charging. He worked on the implementation in Pantera of surface charging and on the Fluid electrons model.
+- Hermes Scandelli worked on coupling Pantera to an SPH solver to study atmospheric entry ablation, in collaboration with FB.
+- Matilde Cacopardi worked on Pantera as Master student at PoliMi, coupling rigid-body physics with particle dynimics, for a wide range of possible applications.
+- Many students that used and contributed to the development of the code.
