@@ -11,8 +11,8 @@ Keywords are here listed by topic. Parameter names are preceded by a type specif
 
 ## Simulation restart
 
-**Keyword:** `Restart:` 
-**Parameters:** `[i]tID` 
+**Keyword:** `Restart:`  
+**Parameters:** `[i]tID`  
 If present, this tells Pantera to restart the simulation from time step number `tID`. The code will load particles from a file with the corresponding file name, and continue the simulation from that state. Notice that, since the field equations have no temporal derivatives, particles are the only required information for the restart.
 
 ## Specifying domain and grid
