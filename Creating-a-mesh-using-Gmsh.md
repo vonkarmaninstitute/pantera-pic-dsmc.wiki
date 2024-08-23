@@ -90,3 +90,13 @@ Mesh.MeshSizeFromCurvature = 0;
 
 // This will prevent over-refinement due to small mesh sizes on the boundary.
 ```
+
+The result should look like the following:
+
+![image](uploads/cbeda4de4ea2358242d542fcfae87cf1/image.png)
+
+To save the mesh, select File->Export, then the SU2 format, and finally check the "Save all elements" check box.
+
+## Dynamic mesh adaptation
+
+It is possible to refine a mesh adaptively using intermediate results obtained from Pantera.
