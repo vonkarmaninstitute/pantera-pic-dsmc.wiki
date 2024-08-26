@@ -99,4 +99,61 @@ To save the mesh, select File->Export, then the SU2 format, and finally check th
 
 ## Dynamic mesh adaptation
 
-It is possible to refine a mesh adaptively using intermediate results obtained from Pantera.
+It is possible to refine a mesh adaptively using intermediate results obtained from Pantera. To do this, we use a feature of Gmsh which allows to interrogate an external executable to provide local mesh size information. As the executable, we will provide a Python script called `meshsize.py` which takes data from intermediate results from Pantera in the VTK format. In the Gmsh .geo file, we provide the following size field instructions:
+
+```
+Field[1] = ExternalProcess;
+Field[1].CommandLine = 'python3 meshsize.py';
+Background Field = 1;
+
+Mesh.MeshSizeExtendFromBoundary = 0;
+Mesh.MeshSizeFromPoints = 0;
+Mesh.MeshSizeFromCurvature = 0;
+```
+
+Where the content of the Python script `meshsize.py` is the following:
+
+```
+import struct
+import sys
+import math
+import vtk
+import numpy as np
+
+file_name = 'dsmc_flowfield_5000.vtk'
+reader = vtk.vtkUnstructuredGridReader()
+reader.SetFileName(file_name)
+reader.Update()
+output = reader.GetOutput()
+
+
+converter = vtk.vtkCellDataToPointData()
+converter.SetInputConnection(reader.GetOutputPort())
+converter.Update()
+datainpoints = converter.GetOutput()
+
+## Build locator object
+locator = vtk.vtkPointLocator()
+locator.SetDataSet(datainpoints)
+locator.BuildLocator()
+
+while(True):
+   xyz = struct.unpack("ddd", sys.stdin.buffer.read(24))
+   if math.isnan(xyz[0]):
+      break
+
+   # Get the ID of the point that is closest to the query position
+   pointid = locator.FindClosestPoint(xyz)
+   # Retrieve the first attribute value from this point
+   nrho = datainpoints.GetPointData().GetScalars('nrho_mean_Ar').GetTuple(pointid)[0]
+   Ttr = datainpoints.GetPointData().GetScalars('Ttr_mean_Ar').GetTuple(pointid)[0]
+
+   Tref = 1000.0
+   omega = 0.734
+   dref = 3.595e-10
+   lambdamfp=1/(1.414*np.pi*dref**2*nrho*(Tref/Ttr)**(omega-0.5))
+
+   meshsize = min(lambdamfp/3, 0.03)
+   sys.stdout.buffer.write(struct.pack("d",meshsize))
+   sys.stdout.flush()
+```
