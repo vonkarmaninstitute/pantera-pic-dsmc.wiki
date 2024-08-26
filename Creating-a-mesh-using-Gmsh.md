@@ -113,7 +113,7 @@ Mesh.MeshSizeFromCurvature = 0;
 
 Where the content of the Python script `meshsize.py` is the following:
 
-```
+```python
 import struct
 import sys
 import math
