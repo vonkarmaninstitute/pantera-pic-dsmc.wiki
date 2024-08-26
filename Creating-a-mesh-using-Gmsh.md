@@ -120,40 +120,49 @@ import math
 import vtk
 import numpy as np
 
+# Define the name of the file with the cell-averaged results
 file_name = 'dsmc_flowfield_5000.vtk'
+
+# Set-up the VTK file reader
 reader = vtk.vtkUnstructuredGridReader()
 reader.SetFileName(file_name)
 reader.Update()
 output = reader.GetOutput()
-
 
 converter = vtk.vtkCellDataToPointData()
 converter.SetInputConnection(reader.GetOutputPort())
 converter.Update()
 datainpoints = converter.GetOutput()
 
-## Build locator object
+# Build locator object to find the closest data point to the requested coordinates
 locator = vtk.vtkPointLocator()
 locator.SetDataSet(datainpoints)
 locator.BuildLocator()
 
 while(True):
+   # Receive the position from Gmsh
    xyz = struct.unpack("ddd", sys.stdin.buffer.read(24))
    if math.isnan(xyz[0]):
       break
 
    # Get the ID of the point that is closest to the query position
    pointid = locator.FindClosestPoint(xyz)
-   # Retrieve the first attribute value from this point
+   # Retrieve the density and temperature at this point
    nrho = datainpoints.GetPointData().GetScalars('nrho_mean_Ar').GetTuple(pointid)[0]
    Ttr = datainpoints.GetPointData().GetScalars('Ttr_mean_Ar').GetTuple(pointid)[0]
 
+   # Compute the mean free path according to the VSS model
    Tref = 1000.0
    omega = 0.734
    dref = 3.595e-10
    lambdamfp=1/(1.414*np.pi*dref**2*nrho*(Tref/Ttr)**(omega-0.5))
 
+   # Compute the requested cell size
    meshsize = min(lambdamfp/3, 0.03)
+
+   # Send the cell size to Gmsh
    sys.stdout.buffer.write(struct.pack("d",meshsize))
    sys.stdout.flush()
 ```
+
+Make sure you have the requested Python modules installed. In this example, we compute the desired cell size using the local mean free path computed using the VSS cross-section model, but additional or different constraints can be included of course.
