@@ -159,6 +159,7 @@ Specifies what type of PIC algorithm should be used. The user can choose among:
 - `explicitlimited` the explicit algorithm is used, but the permittivity of vacuum is scaled such that the local (numerical) Debye length is always kept of the order of the cell size.
 - `semiimplicit` an elecrostatic version of the semi-implicit, energy-conserving algorithm by [Lapenta] is used. Currently, this algorithm does not support the presence of magnetic fields.
 - `fullyimplicit` a fully-implicit, energy-conserving algorithm is used. Particles and fields are converged to the new time step iteratively. This algorithm is stable for cell sizes that exceed the local mean free path and time steps that exceed the electron plasma frequency.
+- `hybrid` the hybrid algorithm assumes electrons as inertia-less fluid which are introduced in the Poisson equation as a non-linear term. Equation is solved explicitly in time. The setting of electron fluid parameters is required and referred in [Fluid electrons model](https://gitlab.com/sbocce/pantera-pic-dsmc/-/wikis/Commands#fluid-electrons-model) section.
 
 **Keyword:** `Jacobian_type:`  
 **Parameters:** `[i]jactype`  
@@ -311,9 +312,7 @@ Defines a mixure of different species, each with its own molar fraction. The sum
 
 ## Fluid electrons model
 
-**Keyword:** `Bool_fluid_electrons:`  
-**Parameters:** `[b]fluidele`  
-When set to `.TRUE.`, the code assumes electrons as an isothermal, inertia-less fluid, which acts as a nonlinear source term in Poisson's equation. The electron density follows the Boltzmann relation, $n_e = n_{e0} \exp \left(\frac{q_e (\phi-\phi_0)}{k_B T_{e0}} \right)$. The values of $n_{e0}$, $\phi_0$, and $T_{e0}$ are respectively the reference number density, potential, and temperature, and they must be set using the following keywords.
+If `PIC_type` is set to `hybrid`, electrons are represented as an inertia-less fluid, which acts as a nonlinear source term in Poisson's equation. The electron density follows the Boltzmann relation, $n_e = n_{e0} \exp \left(\frac{q_e (\phi-\phi_0)}{k_B T_{e0}} \right)$. The values of $n_{e0}$, $\phi_0$, and $T_{e0}$ are respectively the reference number density, potential, and temperature, and they must be set using the following keywords.
 
 **Keyword:** `Fluid_electrons_n0:`  
 **Parameters:** `[f]fluidn0`  
