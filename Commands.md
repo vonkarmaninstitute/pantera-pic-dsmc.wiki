@@ -205,20 +205,8 @@ Specifies the output path for the diagnostics file `conservation_checks`. The sp
 This keyword sets all the previous paths to the same value specified by `allpath`.
 
 
-### Grid
+### Flow field data
 ---
-
-**Keyword:** `Dump_grid_start:`  
-**Parameters:** `[i]avgstart`  
-Specifies from which time step the code should start saving grid-averaged data to file. Use 0 to write data from the beginning of the simulation.
-
-**Keyword:** `Dump_grid_avgevery:`  
-**Parameters:** `[i]avgevery`  
-Specifies every how many time steps grid data should be averaged.
-
-**Keyword:** `Dump_grid_numavgs:`  
-**Parameters:** `[i]numavg`  
-Specifies how many time steps should be averaged before saving data to file. For example, if `avgstart`=100, `avgevery`=20, `numavg`=10, the first file will be written at time step 300, and will contain the average of time steps 100, 120, ..., 280, 300. The following file will be written at time step 500.
 
 **Keyword:** `Binary_output:`  
 **Parameters:** `[b]binaryout`  
@@ -231,6 +219,37 @@ Specifies whether the code should compute global values for diagnostics. These i
 **Keyword:** `Checks_every:`  
 **Parameters:** `[i]checksevery`  
 Specifies every how many time steps the diagnosic checks should be performed.
+
+#### Grid quantities
+
+**Keyword:** `Dump_grid_start:`  
+**Parameters:** `[i]avgstart`  
+Specifies from which time step the code should start saving grid-averaged data to file. Use 0 to write data from the beginning of the simulation.
+
+**Keyword:** `Dump_grid_avgevery:`  
+**Parameters:** `[i]avgevery`  
+Specifies every how many time steps grid data should be averaged.
+
+**Keyword:** `Dump_grid_numavgs:`  
+**Parameters:** `[i]numavg`  
+Specifies how many time steps should be averaged before saving grid data to file. For example, if `avgstart`=100, `avgevery`=20, `numavg`=10, the first file will be written at time step 300, and will contain the average of time steps 100, 120, ..., 280, 300. The following file will be written at time step 500.
+
+#### Boundary quantities
+
+When an unstructured mesh is used, the code automatically generates a mesh containing all of its boundaries which have been assigned to a physical group. Accumulated particle quantities on this mesh can be output using the following commands:
+
+**Keyword:** `Dump_bound_start:`  
+**Parameters:** `[i]avgstart`  
+Specifies from which time step the code should start saving boundary-averaged data to file. Use 0 to write data from the beginning of the simulation.
+
+**Keyword:** `Dump_bound_avgevery:`  
+**Parameters:** `[i]avgevery`  
+Specifies every how many time steps boundary data should be averaged.
+
+**Keyword:** `Dump_bound_numavgs:`  
+**Parameters:** `[i]numavg`  
+Specifies how many time steps should be averaged before saving boundary data to file. For example, if `avgstart`=100, `avgevery`=20, `numavg`=10, the first file will be written at time step 300, and will contain the average of time steps 100, 120, ..., 280, 300. The following file will be written at time step 500.
+
 
 ### Particles
 ---
@@ -251,11 +270,11 @@ Specifies the fraction of particles that should be saved to file. Particles are 
 **Parameters:** `[s]group`  
 When used, all particles reaching the boundary assigned to the `group` physical group will be saved to file. The starting time step and interval at which the save occurs are specified by the `Dump_bound_start:` and `Dump_bound_every:` keywords.
 
-**Keyword:** `Dump_bound_start:`  
+**Keyword:** `Dump_part_bound_start:`  
 **Parameters:** `[i]boundstart`  
 Specifies at which time step to start accumulating the particles which reach boundaries where the `Boundary_dump_fluxes:` keyword was specified.
 
-**Keyword:** `Dump_bound_every:`  
+**Keyword:** `Dump_part_bound_every:`  
 **Parameters:** `[i]boundevery`  
 Specifies every how many time steps to save the accumulated particles that reached the boundary. Notice that particles are accumulated at every time step after `boundstart`. This keyword simply speciifes the interval at which they are saved to file.
 
