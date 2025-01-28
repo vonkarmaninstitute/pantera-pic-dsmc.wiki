@@ -1,6 +1,7 @@
 ---
-title: Ionosphere-plasma sphere interaction
+title: Plasma sphere interaction
 ---
+
 
 ## Introduction
 
