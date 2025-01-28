@@ -1,6 +1,7 @@
 ---
 title: Ionosphere-plasma sphere interaction
 ---
+
 ## Introduction
 
 This tutorial case is intended to show the user how to the setup a simple plasma simulation with fluid electrons and particle ions with the computation of the force on any solid body from plasma. 
