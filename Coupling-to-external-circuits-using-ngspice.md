@@ -10,7 +10,9 @@ In addition to assigning the boundary condition, **the simulation folder must co
 
 
 * `circuit.cir`, the file containing the netlist of the external circuit. Here, the nodes that are connected to a Pantera surface, must be named with the same name of the physical group assigned at the mesh generation stage. This name must be in lowercase characters, or it will not be recognized by ngspice. For instance, the following circuit
-![immagine](https://github.com/user-attachments/assets/947a446d-decf-4274-b5f7-ee94dab179b5)
+
+![immagine](https://github.com/user-attachments/assets/e6c94ecb-fe5d-4db0-aebb-84699226ba55)
+
 Is encoded as follows
 ```bash
 .title external circuit
