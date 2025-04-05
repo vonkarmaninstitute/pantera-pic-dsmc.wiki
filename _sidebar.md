@@ -7,6 +7,7 @@
   - [Creating a mesh using Gmsh](Creating-a-mesh-using-Gmsh)
   - [Plasma-sphere interaction](Plasma-sphere-interaction)
 - Further details
+  - [Coupling to external circuits](Coupling-to-external-circuits-using-ngspice)
   - [Axisymmetric simulations](Axisymmetric-simulations)
   - [Radial particle weighting](Radial-particle-weighting)
   - [Nonuniform rectilinear grids](Nonuniform-rectilinear-grids)
