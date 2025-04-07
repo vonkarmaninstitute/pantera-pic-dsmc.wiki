@@ -13,17 +13,19 @@ In addition to assigning the boundary condition, **the simulation folder must co
 
 ![immagine](https://github.com/user-attachments/assets/e6c94ecb-fe5d-4db0-aebb-84699226ba55)
 
-Is encoded as follows
+is encoded as follows
 ```bash
 .title external circuit
 
-R1 vin bal 50
-C1 bal anode 0 100p
 VIN vin 0 SIN(0 50 13.56e6 0 0 0)
-I1 anode 0 0
+R1 vin bal 50 
+C1 bal anode 100p
+
+I1 0 anode 0
+
 .end
 ```
-Notice that in this circuit definition, current sources should be added to each node that represents a surface in Pantera, in order to include particle currents. The ground node must always be present, and named either `0` or `gnd`.
+Notice that in this circuit definition, current sources such as `I1` should be added to each node that represents a surface in Pantera, in order to include particle currents. **Notice that the order of the nodes for the current source matters**, and it should always be ground first (`N+`) and then the physical surface (`N-`), such that a positive (negative) current corresponds to ion (electron) flow into the surface. The ground node must always be present, and named either `0` or `gnd`.
 
 * `initial.cir` contains the configuration for ngspice to obtain the initial solution. It should follow the following template:
 ```bash
@@ -31,12 +33,18 @@ Notice that in this circuit definition, current sources should be added to each 
 
 .include circuit.cir
 
+.ic V(bal)=0
+.ic V(anode)=0
+
 .control
-op
+stop when time > $tsmall
+tran $tsmall $tend uic
+snsave snapshot.snap
 wrnodev voltages
 .endc
 ```
 
+Here, initial conditions for the circuit can be included using the standard SPICE directives `.ic`. The parameters `$tsmall` and `$tend` are passed by Pantera, and are respectively a small time step to obtain the initial solution, and the final time of the simulation. The intermediate state of the circuit in ngspice will be saved to file and reloaded at each time to resume the integration with the correct node particle currents.
 
 * `update.cir` contains the configuration for ngspice to integrate the solution in time. It should follow the following template:
 ```bash
@@ -45,12 +53,13 @@ wrnodev voltages
 .control
 snload circuit.cir snapshot.snap
 alter I1 $ianode
-tran $dt $tf $ti uic
+stop when time > $tf
+resume
 snsave snapshot.snap
 wrnodev voltages
 .endc
 ```
 
-Here, an `alter` command should be included for each particle current source, in order to assign the value computed by Pantera. This will be a variable named `$i<nodename>`, in this case `$ianode`. The additional parameters `$ti`, `$tf`, and `$dt` are also passed by Pantera, respectively the initial and final times and time step (by default 1/100 of the time step used in Pantera) for the integration in ngspice.
+Here, an `alter` command should be included for each particle current source, in order to assign the value computed by Pantera. This will be a variable named `$i<nodename>`, in this case `$ianode`. The additional parameter `$tf` is also passed by Pantera, which tells ngspice at what time to stop the integration.
 
 The intermediate state of the circuit is stored by ngspice in the `snapshot.snap` file, and the node voltages are written in the `voltages` file, which is then read by Pantera to complete the coupling.
