@@ -62,4 +62,4 @@ wrnodev voltages
 
 Here, an `alter` command should be included for each particle current source, in order to assign the value computed by Pantera. This will be a variable named `$i<nodename>`, in this case `$ianode`. The additional parameter `$tf` is also passed by Pantera, which tells ngspice at what time to stop the integration.
 
-The intermediate state of the circuit is stored by ngspice in the `snapshot.snap` file, and the node voltages are written in the `voltages` file, which is then read by Pantera to complete the coupling.
+The intermediate state of the circuit is stored by ngspice in the `snapshot.snap` file, and the node voltages are written in the `voltages` file, which is then read by Pantera to complete the coupling. **Make sure to delete these two files before starting a new simulation.**
