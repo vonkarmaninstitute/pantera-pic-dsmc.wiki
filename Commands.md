@@ -59,6 +59,7 @@ Affecting the field:
 - `neumann` neumann boundary condition for the potential. Takes the fixed normal potential gradient as additional parameter, `[f]dVdnwall`
 - `dielectric` dielectric boundary condition. Particles vanish at this boundary, but their charge is accumulated onto the surface, as if the particle was fixed at the impingement point.
 - `rf_voltage` Specifies a boundary on which a sinusoidal time-varying potential is imposed. Takes three addiitonal parameters: `[f]Vrf [f]Vdc [f]f`. They represent respectively the peak-to-peak alternating voltage, the DC offset, and the frequency in Hz. The potential is therefore applied according to the expression $\phi=V_\text{dc}+\frac{1}{2}V_\text{rf} \cos(2 \pi f t)$.
+- `spicenode` treats the surfaces in this physical group as a conductor. This conductor is coupled to an external circuit through the ngspice software. Usage is explained in the dedicated wiki page [Coupling to external circuits](Coupling-to-external-circuits-using-ngspice).
 
 **Keyword:** `Boundary_emit:`  
 **Parameters:** `[s]group [s]mixture [f]nrho [f]ux [f]uy [f]uz [f]Ttr [f]Trot [f]Tvib`  
