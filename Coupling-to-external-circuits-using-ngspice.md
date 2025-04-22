@@ -41,6 +41,7 @@ stop when time > $tsmall
 tran $tsmall $tend uic
 snsave snapshot.snap
 wrnodev voltages
+quit
 .endc
 ```
 
@@ -57,6 +58,7 @@ stop when time > $tf
 resume
 snsave snapshot.snap
 wrnodev voltages
+quit
 .endc
 ```
 
