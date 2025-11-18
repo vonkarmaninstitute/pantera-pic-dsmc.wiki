@@ -160,7 +160,7 @@ Specifies what type of PIC algorithm should be used. The user can choose among:
 - `explicitlimited` the explicit algorithm is used, but the permittivity of vacuum is scaled such that the local (numerical) Debye length is always kept of the order of the cell size.
 - `semiimplicit` an elecrostatic version of the semi-implicit, energy-conserving algorithm by [Lapenta] is used. Currently, this algorithm does not support the presence of magnetic fields.
 - `fullyimplicit` a fully-implicit, energy-conserving algorithm is used. Particles and fields are converged to the new time step iteratively. This algorithm is stable for cell sizes that exceed the local mean free path and time steps that exceed the electron plasma frequency.
-- `hybrid` the hybrid algorithm assumes electrons as inertia-less fluid which are introduced in the Poisson equation as a non-linear term. Equation is solved explicitly in time. The setting of electron fluid parameters is required and referred in [Fluid electrons model](https://gitlab.com/sbocce/pantera-pic-dsmc/-/wikis/Commands#fluid-electrons-model) section.
+- `hybrid` the hybrid algorithm assumes electrons as inertia-less fluid which are introduced in the Poisson equation as a non-linear term. Equation is solved explicitly in time. The setting of electron fluid parameters is required and referred in [Fluid electrons model](https://github.com/vonkarmaninstitute/pantera-pic-dsmc/wiki/Commands#fluid-electrons-model) section.
 
 **Keyword:** `Jacobian_type:`  
 **Parameters:** `[i]jactype`  
