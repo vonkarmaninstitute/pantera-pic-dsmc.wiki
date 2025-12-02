@@ -67,7 +67,7 @@ Affecting the field:
 
 **Keyword:** `Boundary_condition_species:`  
 **Parameters:** `[s]group [s]species [s]type <additional parameters>`  
-Specifices boundary conditions for specific species particles only, which are defined in the species files. The possible types of boundary conditions are identical to the ones defined in 'Boundary_condition:` for particles.
+Specifices boundary conditions the same way as in `Boundary_condition:`, but only for the given species of the particles indicated by the input `[s]species` as prescribed in the species file. Note that this does not include the field boundary conditions.
 
 **Keyword:** `Boundary_emit:`  
 **Parameters:** `[s]group [s]mixture [f]nrho [f]ux [f]uy [f]uz [f]Ttr [f]Trot [f]Tvib`  
@@ -232,6 +232,10 @@ Specifies whether the code should compute global values for diagnostics. These i
 **Keyword:** `Checks_every:`  
 **Parameters:** `[i]checksevery`  
 Specifies every how many time steps the diagnosic checks should be performed.
+
+**Keyword:** `Save_initial_timestep:`  
+**Parameters:** `[b]saveinitial`  
+If set to `.TRUE.`, the first initial timestep will be saved for field and particle data.
 
 #### Grid quantities
 
@@ -435,8 +439,9 @@ Specifies the name of a file containing the definition of gas phase reactions. T
 ```
 Where `R1, R2, P1, P2, ...` are the species names of reactants and products, which have to match what specified in the species file.
 Parameter `type` can take the values:
-- `lxcat` where the cross section is in tabulated form. it expects two additional parameters: `[f]Ea [s]lxcatfile`, where the first is the activation energy in eV, and the second is the name of the file containing the tabulated cross section. This file must respect the formatting provided by the LXCat database.
+- `lxcat` where the cross section is in tabulated form. It expects two additional parameters: `[f]Ea [s]lxcatfile`, where the first is the activation energy in eV, and the second is the name of the file containing the tabulated cross section. This file must respect the formatting provided by the LXCat database.
 - `tce` which tells the code to use the "total collision energy" method. This must be used in combination with collisional parameters provided with the VSS cross section model. The TCE method allows to reproduce reaction rates at equilibrium that follow the modified Arrhenius form. It expects three additional parameters: `[f]A [f]n [f]Ea`, which correspond to the parameters of the rate $k_f(T)=AT^ne^{-\frac{E_a}{kT}}$.
+- `constant` which imposes constant cross section with two additional parameters: `[f]Ea [f]constantcs`, where the second float input is the value of the constant cross section.
 
 **Keyword:** `MCC_background_dens:`  
 **Parameters:** `[f]mccnrho`  
