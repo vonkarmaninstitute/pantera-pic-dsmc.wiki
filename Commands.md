@@ -1,3 +1,5 @@
+_This command list is updated for version v1.1 of pantera-unstructured-petsc_
+
 The input script is simply a list of keywords or commands followed by one or more parameters.
 Keywords always end with a column `:`, and have to follow the exact syntax shown here.
 Lines starting with an exclamation mark `!` are considered comments and ignored.
@@ -50,6 +52,7 @@ Specifies boundary conditions for the field or for particles when using unstruct
 Affecting particles:
 - `vacuum`: particles vanish upon reaching the boundary
 - `specular`: particles are reflected specularly, included those that reacted
+- `piston`: particles are reflected from a virtually moving wall (piston boundary condition) that moves with a velocity set by additional three parameters: `[f]ux [f]uy [f]uz`. Particles that would not rebounce back into the domain are removed.
 - `diffuse`: particles are reflected diffusely, included those that reacted. Takes one additional parameter, `[f]Twall`, which specifies the temperature of the Maxwell-Boltzmann distribution from which the reflected particle velocity should be sampled.
 - `cll`: particles are reflected using the [Cercignani-Lampis-Lord](https://doi.org/10.1063/1.858076) kernel. Takes three additional parameters: `[f]Twall [f]alphan [f]alphat`. Parameter `Twall` is the temperature of the wall, `alphan` and `alphat` are respectively the normal and tangential energy accommodation coefficients.
 - `react` particles react at this boundary according to the wall reactions specified using the `Wall_reactions_file:` keyword
@@ -58,8 +61,13 @@ Affecting the field:
 - `dirichlet` dirichlet boundary condiitons for the potential. Takes the fixed potential as additional parameter, `[f]Vwall`.
 - `neumann` neumann boundary condition for the potential. Takes the fixed normal potential gradient as additional parameter, `[f]dVdnwall`
 - `dielectric` dielectric boundary condition. Particles vanish at this boundary, but their charge is accumulated onto the surface, as if the particle was fixed at the impingement point.
+- `conductive` conductive boundary condition. Particles vanish at this boundary, but their charge is immediately redistributed along the whole surfaces. In case more surfaces are needed to be connecteded on which the charges can freely move, a following keyword `[s]conductivegroup` is introduced. All boundaries defined with the same conductive group name will be virtually connected into a single conducting body.
 - `rf_voltage` Specifies a boundary on which a sinusoidal time-varying potential is imposed. Takes three addiitonal parameters: `[f]Vrf [f]Vdc [f]f`. They represent respectively the peak-to-peak alternating voltage, the DC offset, and the frequency in Hz. The potential is therefore applied according to the expression $\phi=V_\text{dc}+\frac{1}{2}V_\text{rf} \cos(2 \pi f t)$.
 - `spicenode` treats the surfaces in this physical group as a conductor. This conductor is coupled to an external circuit through the ngspice software. Usage is explained in the dedicated wiki page [Coupling to external circuits](Coupling-to-external-circuits-using-ngspice).
+
+**Keyword:** `Boundary_condition_species:`  
+**Parameters:** `[s]group [s]species [s]type <additional parameters>`  
+Specifices boundary conditions for specific species particles only, which are defined in the species files. The possible types of boundary conditions are identical to the ones defined in 'Boundary_condition:` for particles.
 
 **Keyword:** `Boundary_emit:`  
 **Parameters:** `[s]group [s]mixture [f]nrho [f]ux [f]uy [f]uz [f]Ttr [f]Trot [f]Tvib`  
@@ -97,6 +105,10 @@ O --> none
 0.5
 ```
 
+
+**Keyword:** `External_E_field:`  
+**Parameters:** `[fff]efield`  
+A vector specifying the three components of the externally applied electric field. This field is constant and applied to all particles in the domain.
 
 **Keyword:** `External_B_field:`  
 **Parameters:** `[fff]bfield`  
@@ -332,19 +344,16 @@ Defines a mixure of different species, each with its own molar fraction. The sum
 
 ## Fluid electrons model
 
-If `PIC_type` is set to `hybrid`, electrons are represented as an inertia-less fluid, which acts as a nonlinear source term in Poisson's equation. The electron density follows the Boltzmann relation, $n_e = n_{e0} \exp \left(\frac{q_e (\phi-\phi_0)}{k_B T_{e0}} \right)$. The values of $n_{e0}$, $\phi_0$, and $T_{e0}$ are respectively the reference number density, potential, and temperature, and they must be set using the following keywords.
+If `PIC_type` is set to `hybrid`, electrons are represented as an inertia-less fluid, which acts as a nonlinear source term in Poisson's equation. The electron density follows the Boltzmann relation, $n_e = n_{e0} \exp \left(\frac{q_e (\phi-\phi_0)}{k_B T_{e0}} \right)$. The values of $n_{e0}$, $\phi_0$, and $T_{e0}$ are respectively the reference number density, potential, and temperature, and they must be set using the following keywords
 
-**Keyword:** `Fluid_electrons_n0:`  
-**Parameters:** `[f]fluidn0`  
-Specifies the reference density $n_{e0}$ in the Boltzmann relation.
+**Keyword:** `Fluid_electrons:`  
+**Parameters:** `[f]fluidn0 [f]fluidphi0 [f]fluidT0`  
+Specifies the reference density $n_{e0}$, potential $\phi_0$ and temperature $T_{e0}$ in the Boltzmann relation.
 
-**Keyword:** `Fluid_electrons_phi0:`  
-**Parameters:** `[f]fluidphi0`  
-Specifies the reference potential $\phi_0$ in the Boltzmann relation.
+**Keyword:** `Kappa_fluid:`  
+**Parameters:** `[b]kappafluid [i]kappaconstant`  
+By setting `[b]kappafluid` to `.TRUE.`, electrons will follow the Kappa distribution, which is another specific velocity distribution function that contains suprathermal tails based on the Kappa parameter `[i]kappaconstant` which requires to be larger than 2.
 
-**Keyword:** `Fluid_electrons_Te:`  
-**Parameters:** `[f]fluidTe`  
-Specifies the reference temperature $T_{e0}$ in the Boltzmann relation.
 
 ## Collisions
 
