@@ -22,6 +22,7 @@ If present, this tells Pantera to restart the simulation from time step number `
 **Keyword:** `Dimensions:`  
 **Parameters:** `[i]dim`  
 Specifies the number of spatial dimensions (1, 2, or 3) that should be simulated.
+0D dimension for reactors is also possible, but still experimental.
 
 **Keyword:** `Domain_limits:`  
 **Parameters:** `[f]xmin [f]xmax [f]ymin [f]ymax [f]zmin [f]zmax`  
@@ -72,6 +73,15 @@ Specifices boundary conditions the same way as in `Boundary_condition:`, but onl
 **Keyword:** `Boundary_emit:`  
 **Parameters:** `[s]group [s]mixture [f]nrho [f]ux [f]uy [f]uz [f]Ttr [f]Trot [f]Tvib`  
 Specifies the emission of particles from a boundary when using unstructured grids. The command can be used more than once at the same boundary group, allowing for example the emission of species at different temperatures. The first parameter, `group`, identifies the name of the phsical group to which the boundary condition should be applied. Parameter `mixture` identifies the (previously defined) mixture that should be injected. Each species will be injected according to the molar fraction in which it is present in the mixture. The following quantities define the parameters of the Maxwell-Boltzmann distribution from which the injected particles are sampled. These include the number density `nrho`, three components of the drift velocity, `ux`, `uy`, `uz`, translational, rotational and vibrational temperatures `Ttr`, `Trot`, `Tvib`.
+Additional string can be added to set the velocity distribution function (VDF) for sampling the particle velocity. This can be done by adding `[s]vdf`. For now, only Maxwell and Kappa distributions are implemented. By omitting this string, Maxwellian distribution is automatically assumed.
+
+**Keyword:** `Thermionic_emit:`  
+**Parameters:** `[s]group [s]mixture [f]Tsurface [f]workfunction [f]correction`  
+Specifies the thermionic emission of particles from a heated surface at temperature $T_\text{w}$ following the Richardson-Laue-Dushman law for thermoemission: $J = \lambda_r A_0 T^2 \exp(-\frac{W}{k T_\text{w}})$, where $W$ is the material-specific work function and $\lambda_r$ is the correction factor, which is typically $0.5$ for most metals. Particles are then emitted with Maxwellian velocities given by the surface temperature $T_\text{w}$.
+
+**Keyword:** `Evaporation_emit:`  
+**Parameters:** `[s]group [s]mixture [f]Tsurface [f]Acoeff [f]Bcoeff`  
+Specifies the evaporation particles from a solid or liquid surface at temperature $T_\text{v}$ following the Antoine equation which relates the vapor pressure with the surface temperature: $\ln \ p_\mathrm{v} = A - \frac{B}{T_\mathrm{v}}$. Emitted particles are then assumed to be Maxwellian.
 
 **Keyword:** `Initial_particles:`  
 **Parameters:** `[s]mixture [f]nrho [f]ux [f]uy [f]uz [f]Ttrx [f]Ttry [f]Ttrz [f]Trot [f]Tvib`  
