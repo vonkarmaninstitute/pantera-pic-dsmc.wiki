@@ -31,6 +31,8 @@ Please, comment thoroughly the code. You will forget what you did and will need 
 
 The development of this wiki was started in September 2020 as an evolving documentation for the software. Everyone is invited to contribute to the wiki by writing pages about the methods they implemented in Pantera. Addition of verification test cases and related references is always welcome. In this way, the wiki can become a true learning portal on rarefied and plasma flows based on the experience of the contributors, in addition to a basic User's Guide.
 
+New users are encouraged to visit [Tutorials](https://github.com/vonkarmaninstitute/pantera-pic-dsmc/wiki/Tutorials) to get to know the git basics, mesh creation using Gmsh and tutorial examples for setting up an own test case.
+
 ## Credits and Who's who?
 
 - Federico Bariselli is currently Research Engineer at VKI. His expertise is mainly in rarefied gas and plasma dynamics, atmospheric entry flows and their chemistry, with particular application to meteors. He worked on the parallelization of the early version of Pantera and implementation of collision routines.
