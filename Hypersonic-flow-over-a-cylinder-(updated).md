@@ -59,9 +59,10 @@ We can now go through the file one section at the time.
 
 ### Mesh generation
 
-We first build the mesh using GMSH. Assuming the domain+cylinder paramterers and the numerical constraint for the cell size, we can generate the 2D mesh with the following settings
+We first build the mesh using GMSH. Assuming the domain+cylinder paramterers and the numerical constraint for the cell size, we can generate the 2D mesh with the following input in .geo file:
 ~~~
-cell_size = 0.005;
+// INPUT FOR A .GEO FILE
+cell_size = 0.005; // Set the cell size for the domain
 
 Point(1) = {-1, 0, 0, cell_size};
 Point(2) = {1, 0, 0, cell_size};
@@ -95,7 +96,7 @@ where the physical groups will be used for boundary condition definition.
 
 
 ### Computational domain and grid
-
+We can now proceed to the actual input file as follows
 ~~~
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!!!                 Input file for PANTERA                                !!!!
@@ -307,6 +308,28 @@ Axis specular
 Partition_style:
 stripsx !strips in x direction
 ~~~
+
+`Initial_particles:` specify the initially sampled particles in the whole domain, where the values are in order:
+- Name of the mixture to be sampled
+- Density in $\mathrm{m^{-3}}$
+- 3 components of velocity in $\mathrm{m \ s^{-1}}$ in order - x y z
+- 3 components of translational temperature in $\mathrm{K}$ in order - x y z
+- Vibrational temperature in $\mathrm{K}$ 
+- Rotational temperature in $\mathrm{K}$
+
+`Boundary_emit:` specify the emission of particles from a physical boundary, where the values are in order:
+- Name of the physical boundary
+- Name of the mixture to be sampled
+- Density in $\mathrm{m^{-3}}$
+- 3 components of velocity in $\mathrm{m \ s^{-1}}$ in order - x y z
+- Translational temperature in $\mathrm{K}$ (for emission only one value)
+- Vibrational temperature in $\mathrm{K}$ 
+- Rotational temperature in $\mathrm{K}$
+
+`Boundary_condition:` specify the boundary condition with order:
+- Name of the physical boundary
+- Type of a boundary condition
+- < additional parameters for specific type of the boundary condition >
 
 ## Running the simulation
 
