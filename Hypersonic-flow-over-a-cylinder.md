@@ -163,7 +163,7 @@ Fnum:  ! Ratio of real-to-simulated particles
 Timestep:
 1e-6
 Number_of_timesteps:
-4000
+10000
 Stats_every: ! screen output every th timestep
 1
 
@@ -335,7 +335,7 @@ stripsx !strips in x direction
 
 You should have a version of MPI installed on your machine and compiled Pantera.
 
-In the same folder where you have pantera.exe, you should also have a folder named "dumps", and the three input files "input", "ar.species", and "arlofthouse.vss". You can then run the simulation with
+In the same folder where you have pantera.exe, you should also have a folder named "dumps", and the three input files "input", "ar.species", and "arlofthouse.vss" and the generated ".su2" mesh file. You can then run the simulation with
 
 `mpirun -np [number of processes] ./pantera.exe`
 
