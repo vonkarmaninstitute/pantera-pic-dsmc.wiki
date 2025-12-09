@@ -1,4 +1,4 @@
-Welcome to the Pantera wiki.
+Welcome to the wiki.
 
 ## Introduction
 
