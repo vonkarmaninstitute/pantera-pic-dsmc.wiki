@@ -1,8 +1,3 @@
----
-title: Plasma sphere interaction
----
-
-
 ## Introduction
 
 This tutorial case is intended to show the user how to the setup a plasma simulation with fluid electrons and particle ions. This also includes the computation of the drag forces on any solid body using boundary analysis which is caused from the direct collision of plasma particles and electrostatic interaction between the plasma and the solid body. 
