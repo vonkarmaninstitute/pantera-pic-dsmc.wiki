@@ -1,1 +1,0 @@
-A numerical case of microarc disgarge sustained by thermionic emission originally inspired by [Y. Zhong 2022](https://iopscience.iop.org/article/10.1088/1361-6463/ac4fd4)
