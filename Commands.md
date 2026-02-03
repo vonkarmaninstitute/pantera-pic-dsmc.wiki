@@ -1,7 +1,7 @@
 _This command list is updated for version v1.1 of pantera-unstructured-petsc_
 
 The input script is simply a list of keywords or commands followed by one or more parameters.
-Keywords always end with a column `:`, and have to follow the exact syntax shown here.
+Keywords always end with a colon `:`, and have to follow the exact syntax shown here.
 Lines starting with an exclamation mark `!` are considered comments and ignored.
 
 Keywords are here listed by topic. Parameter names are preceded by a type specifier: 
