@@ -389,7 +389,7 @@ Sets the cross section that is used in the BGK collision procedure to compute th
 
 **Keyword:** `DSMC_collisions_mixture:`  
 **Parameters:** `[s]dsmcmix`  
-Specifies a mixture whose species are tested for DSMC collisions. The mixure mush have been defined using the `Def_mixture` keyword.
+Specifies a mixture whose species are tested for DSMC collisions. The mixture must have been defined using the `Def_mixture` keyword.
 
 **Keyword:** `VSS_parameters_file:`  
 **Parameters:**  `[s]vssfile`  
