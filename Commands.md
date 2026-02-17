@@ -453,6 +453,8 @@ Parameter `type` can take the values:
 - `tce` which tells the code to use the "total collision energy" method. This must be used in combination with collisional parameters provided with the VSS cross section model. The TCE method allows to reproduce reaction rates at equilibrium that follow the modified Arrhenius form. It expects three additional parameters: `[f]A [f]n [f]Ea`, which correspond to the parameters of the rate $k_f(T)=AT^ne^{-\frac{E_a}{kT}}$.
 - `constant` which imposes constant cross section with two additional parameters: `[f]Ea [f]constantcs`, where the second float input is the value of the constant cross section.
 
+In the case of a charge exchange reaction, the definition is the same, except for the type of arrow used: `-->` is replaced by `-CEX->`.
+
 **Keyword:** `MCC_background_dens:`  
 **Parameters:** `[f]mccnrho`  
 Specifies the total number density of the backgound gas when MCC collisions are used.
