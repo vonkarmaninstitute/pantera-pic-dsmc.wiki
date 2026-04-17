@@ -1,4 +1,4 @@
-_This command list is updated for version v1.1 of pantera-unstructured-petsc_
+_This command list is updated for version 1.1 of pantera-unstructured-petsc_
 
 The input script is simply a list of keywords or commands followed by one or more parameters.
 Keywords always end with a colon `:`, and have to follow the exact syntax shown here.
@@ -42,7 +42,58 @@ Specifies the name of the file which contains the definition for nonuniform cart
 
 **Keyword:** `Mesh_file_SU2:`  
 **Parameters:** `[s]filename`  
-Specifies the name of the file of the mesh in the SU2 format. Pantera will try to load an unstructured mesh of triangles or tetradedra with 2 or 3 dimensions, according to what specified in the `Dimensions` keyword. This keyword should therfore appear before in the input file. Such mesh can be generated from a software such as Gmsh. TODO: wiki page on unstructured mesh generation
+Specifies the name of the file of the mesh in the SU2 format. Pantera will try to load an unstructured mesh of triangles or tetradedra with 2 or 3 dimensions, according to what specified in the `Dimensions` keyword. This keyword should therfore appear before in the input file. Such mesh can be generated from a software such as Gmsh. Please see [Gmsh page](Creating-a-mesh-using-Gmsh) for a guide how to create unstructured mesh.
+
+## Numerical settings
+
+**Keyword:** `Fnum:`  
+**Parameters:** `[f]fnum`  
+The global macroparticle weight. This number indicates how many real particles are represented by a single macroparticle. At fixed density, a higher value for this number indicates a lower number of simulated particles.
+
+**Keyword:** `Timestep:`  
+**Parameters:** `[f]dt`  
+Specifies the time step of the simulation.
+
+**Keyword:** `Number_of_timesteps:`  
+**Parameters:** `[i]nt`  
+Specifies the final time step to be performed. In case of restart, the simulation will stop at this time step. For example, if the simulation is restarted at time step 100 and `nt` is set to 300, the code will perform 200 time steps before stopping.
+
+**Keyword:** `RNG_seed:`  
+**Parameters:** `[i]seed`  
+Specifies an integer that seeds the pseudo-random number generator. Two simulations performed on the smae number of MPI processes with the same seed should in principle give identical results. This number must be changed if two different realizations of the same simulation have to be performed.
+
+**Keyword:** `Stats_every:`  
+**Parameters:** `[i]nstat`  
+Specifies every how many time steps the code should print an information string to console. The information string can be used to monitor the progress of the simulation, and contains basic information for exapmle on the current time step, number of particles, estimated time remaining, number of collisions performed, etc...
+
+**Keyword:** `PIC_type:`  
+**Parameters:** `[s]pictype`  
+Specifies what type of PIC algorithm should be used. The user can choose among:
+- `none` no self-consistent electric field is applied to the particles
+- `explicit` the classic explicit time discretization is used, in combination with the Boris-leapfrog particle mover.
+- `explicitlimited` the explicit algorithm is used, but the permittivity of vacuum is scaled such that the local (numerical) Debye length is always kept of the order of the cell size.
+- `semiimplicit` an elecrostatic version of the semi-implicit, energy-conserving algorithm by [Lapenta] is used. Currently, this algorithm does not support the presence of magnetic fields.
+- `fullyimplicit` a fully-implicit, energy-conserving algorithm is used. Particles and fields are converged to the new time step iteratively. This algorithm is stable for cell sizes that exceed the local mean free path and time steps that exceed the electron plasma frequency.
+- `hybrid` the hybrid algorithm assumes electrons as massless fluid which is introduced in the Poisson equation as a non-linear term via Boltzmann relation. Equation is solved explicitly in time. The setting of electron fluid parameters is required and referred in [Fluid electrons model](#fluid-electrons-model) section.
+
+**Keyword:** `Jacobian_type:`  
+**Parameters:** `[i]jactype`  
+Specifies how the Jacobian for the fully implicit method is formulated. Possible choices are:
+- `0` Jacobian containing only the derivatives related to the potential, with no plasma response
+- `1` The Jacobian is computed exactly (should correspond to the one computed using partial derivatives). This computation is very expensive, and was done mainly for research purposes
+- `3` The plasma response is computed assuming that particles do not leave the original cell. This corresponds to the ECSIM semi-implicit formulation. This is the suggested option.
+
+Other values for `jactype` are available, but are used mainly for experimentation purposes and are not recommended for normal use.
+
+**Keyword:** `Residual_and_jacobian_combined:`  
+**Parameters:** `[b]resjaccombined`  
+Specifies whether the computation of the residual and of the Jacobian should be performed at the same time (with a single particle advection) or not.
+
+**Keyword:** `Epsilon_scaling:`  
+**Parameters:** `[f]gamma`  
+Specifies a factor which is squared and scales the permittivity of vacuum, such that this becomes $\gamma^2 \varepsilon_0$.
+
+
 
 ## Specifying boundary conditions (for unstructured grids)
 
@@ -151,55 +202,6 @@ Specifies the temperature of the boundary in case of diffuse boundary conditions
 **Keyword:** `Domain_react:`  
 **Parameters:** `[b]xlo [b]xhi [b]ylo [b]yhi`  
 Specifies whether particles should react at the boundary according to the reactions specified in the wall reactions file.
-
-## Numerical settings
-
-**Keyword:** `Fnum:`  
-**Parameters:** `[f]fnum`  
-The global macroparticle weight. This number indicates how many real particles are represented by a single macroparticle. At fixed density, a higher value for this number indicates a lower number of simulated particles.
-
-**Keyword:** `Timestep:`  
-**Parameters:** `[f]dt`  
-Specifies the time step of the simulation.
-
-**Keyword:** `Number_of_timesteps:`  
-**Parameters:** `[i]nt`  
-Specifies the final time step to be performed. In case of restart, the simulation will stop at this time step. For example, if the simulation is restarted at time step 100 and `nt` is set to 300, the code will perform 200 time steps before stopping.
-
-**Keyword:** `RNG_seed:`  
-**Parameters:** `[i]seed`  
-Specifies an integer that seeds the pseudo-random number generator. Two simulations performed on the smae number of MPI processes with the same seed should in principle give identical results. This number must be changed if two different realizations of the same simulation have to be performed.
-
-**Keyword:** `Stats_every:`  
-**Parameters:** `[i]nstat`  
-Specifies every how many time steps the code should print an information string to console. The information string can be used to monitor the progress of the simulation, and contains basic information for exapmle on the current time step, number of particles, estimated time remaining, number of collisions performed, etc...
-
-**Keyword:** `PIC_type:`  
-**Parameters:** `[s]pictype`  
-Specifies what type of PIC algorithm should be used. The user can choose among:
-- `none` no self-consistent electric field is applied to the particles
-- `explicit` the classic explicit time discretization is used, in combination with the Boris-leapfrog particle mover.
-- `explicitlimited` the explicit algorithm is used, but the permittivity of vacuum is scaled such that the local (numerical) Debye length is always kept of the order of the cell size.
-- `semiimplicit` an elecrostatic version of the semi-implicit, energy-conserving algorithm by [Lapenta] is used. Currently, this algorithm does not support the presence of magnetic fields.
-- `fullyimplicit` a fully-implicit, energy-conserving algorithm is used. Particles and fields are converged to the new time step iteratively. This algorithm is stable for cell sizes that exceed the local mean free path and time steps that exceed the electron plasma frequency.
-- `hybrid` the hybrid algorithm assumes electrons as inertia-less fluid which are introduced in the Poisson equation as a non-linear term. Equation is solved explicitly in time. The setting of electron fluid parameters is required and referred in [Fluid electrons model](https://github.com/vonkarmaninstitute/pantera-pic-dsmc/wiki/Commands#fluid-electrons-model) section.
-
-**Keyword:** `Jacobian_type:`  
-**Parameters:** `[i]jactype`  
-Specifies how the Jacobian for the fully implicit method is formulated. Possible choices are:
-- `0` Jacobian containing only the derivatives related to the potential, with no plasma response
-- `1` The Jacobian is computed exactly (should correspond to the one computed using partial derivatives). This computation is very expensive, and was done mainly for research purposes
-- `3` The plasma response is computed assuming that particles do not leave the original cell. This corresponds to the ECSIM semi-implicit formulation. This is the suggested option.
-
-Other values for `jactype` are available, but are used mainly for experimentation purposes and are not recommended for normal use.
-
-**Keyword:** `Residual_and_jacobian_combined:`  
-**Parameters:** `[b]resjaccombined`  
-Specifies whether the computation of the residual and of the Jacobian should be performed at the same time (with a single particle advection) or not.
-
-**Keyword:** `Epsilon_scaling:`  
-**Parameters:** `[f]gamma`  
-Specifies a factor which is squared and scales the permittivity of vacuum, such that this becomes $\gamma^2 \varepsilon_0$.
 
 
 ## Data output
