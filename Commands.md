@@ -11,11 +11,29 @@ Keywords are here listed by topic. Parameter names are preceded by a type specif
 `[s]` for string (ex. `'hello'`)
 `[fff]` for 3-vectors of floating point values (ex. `[12.3 0.12 95.4]`)
 
-## Simulation restart
+Commands are listed in several categories as follows:
+* Geometry & Mesh
+  * [Specifying domain and grid](#specifying-domain-and-grid)
+  * [Domain partitioning](#domain-partitioning)
+* Global settings
+  * [Numerical settings](#numerical-settings)
+  * [Simulation restart](#simulation-restart)
+  * [PETSc linear solver settings](#petsc-linear-solver-settings)
+* Physical models
+  * [Species and mixtures](#species-and-mixtures)
+  * [Fluid electrons model](#fluid-electrons-model)
+  * [Collisions](#collisions)
+* Boundary conditions
+  * [Specifying boundary conditions (for unstructured grids)](#specifying-boundary-conditions-for-unstructured-grids)
+  * [Specifying boundary conditions (for Cartesian grids)](#specifying-boundary-conditions-for-Cartesian-grids)
+* Data output
+  * [Output paths](#output-paths)
+  * [Flow field data](flow-field-data)
+  * [Particles](#particles)
 
-**Keyword:** `Restart:`  
-**Parameters:** `[i]tID`  
-If present, this tells Pantera to restart the simulation from time step number `tID`. The code will load particles from a file with the corresponding file name, and continue the simulation from that state. Notice that, since the field equations have no temporal derivatives, particles are the only required information for the restart.
+---
+
+# Geometry & Mesh
 
 ## Specifying domain and grid
 
@@ -42,7 +60,27 @@ Specifies the name of the file which contains the definition for nonuniform cart
 
 **Keyword:** `Mesh_file_SU2:`  
 **Parameters:** `[s]filename`  
-Specifies the name of the file of the mesh in the SU2 format. Pantera will try to load an unstructured mesh of triangles or tetradedra with 2 or 3 dimensions, according to what specified in the `Dimensions` keyword. This keyword should therfore appear before in the input file. Such mesh can be generated from a software such as Gmsh. Please see [Gmsh page](Creating-a-mesh-using-Gmsh) for a guide how to create unstructured mesh.
+Specifies the name of the file of the mesh in the SU2 format. Pantera will try to load an unstructured mesh of triangles or tetradedra with 2 or 3 dimensions, according to what specified in the `Dimensions` keyword. This keyword should therfore appear before in the input file. Such mesh can be generated from a software such as Gmsh. Please see [Gmsh wiki page](Creating-a-mesh-using-Gmsh) for a guide how to create unstructured mesh.
+
+## Domain partitioning
+
+**Keyword:** `Partition_style:`  
+**Parameters:** `[s]style`  
+Specifies the way that the cells are distributed between MPI processes. The user can choose between the following options:
+- `stripsx`, `stripsy`, `stripsz` cells distributed in strips along x, y, and z
+- `slicesx` cells distributed in slices around the x axis, meaning according to the aximuthal coordinate $\theta=\text{atan2}(y,z)$.
+- `slicesz` cells distributed in slices around the z axis, meaning according to the aximuthal coordinate $\theta=\text{atan2}(y,x)$.
+The partition can be done uniformly based only on the coordinates, or by weighting cells such that every process has the same amount of particles.
+
+**Keyword:** `Load_balance:`  
+**Parameters:** `[b]loadbalance`  
+Specifies whether cells should be distributed simply based on the position of their centroid or by weighting them by the number of particles they contain.
+
+**Keyword:** `Load_balance_every:`  
+**Parameters:** `[i]balanceevery`  
+Specifies every how many time steps cells should be re-assinged to MPI processes for dynamic load balancing. This is activated only if `loadbalance` is set to `.TRUE.`
+
+# Global settings
 
 ## Numerical settings
 
@@ -94,6 +132,180 @@ Specifies whether the computation of the residual and of the Jacobian should be 
 Specifies a factor which is squared and scales the permittivity of vacuum, such that this becomes $\gamma^2 \varepsilon_0$.
 
 
+## Simulation restart
+
+**Keyword:** `Restart:`  
+**Parameters:** `[i]tID`  
+If present, this tells Pantera to restart the simulation from time step number `tID`. The code will load particles from a file with the corresponding file name, and continue the simulation from that state. Notice that, since the field equations have no temporal derivatives, particles are the only required information for the restart.
+
+
+## PETSc linear solver settings
+
+Additional options for the linear solver can be specified as command-line arguments when the executable is launched. Here we recall some useful ones, from PETSc's User Guide:
+- `-ksp_max_it` 	maximum number of linear iterations
+- `-ksp_rtol` relative tolerance used in default determination of convergence, i.e. if residual norm decreases by this factor than convergence is declared
+- `-ksp_atol` absolute tolerance used in default convergence test, i.e. if residual norm is less than this then convergence is declared 
+- `-pc_type` set which type of precondioner to use for the Krylov solver, for instance `bjacobi`.
+For the nonlinear solver:
+- `-snes_atol` absolute tolerance of residual norm for the nonlinear solver
+- `-snes_rtol` relative decrease in tolerance norm from initial for the nonlinear solver
+- `-snes_max_it` maximum number of iterations for the nonlinear solver
+- `-snes_test_jacobian` compare the user provided Jacobian with one computed via finite differences to check for errors. If a threshold is given, display only those entries whose difference is greater than the threshold
+- `-snes_test_jacobian_view` display the user provided Jacobian, the finite difference Jacobian and the difference between them to help users detect the location of errors in the user provided Jacobian
+
+# Physical models
+
+## Species and mixtures
+
+**Keyword:** `Species_file:`  
+**Parameters:** `[f]speciesfile`  
+Specifies the name of the file containing the list of all simulated species and their properties. Each line in this file represents a species, and it must be formatted as follows:
+`[s]name [f]molwt [f]molmass [i]rotdof [f]rotrel [i]vibdof [f]vibrel [f]vibtemp [f]spwt [f]charge`
+where:
+- `name` is a string representing the species. It will be used to identify the species in the other commands as well as in the output files.
+- `molwt` is the molecular mass in atomic mass units
+- `molmass` is the molecular mass in kg
+- `rotdof` is the number of rotational degrees of freedom
+- `rotrel` is the rotational relaxation number
+- `vibdof` is the number of vibrational degrees of freedom
+- `vibrel` is the vibrational relaxation number
+- `vibtemp` is the vibrational activation temperature
+- `spwt` is the species-specific particle weight, which multiplies the global particle weight specified with the `Fnum:` keyword.
+
+An example of species file for the 11-species air mixture:
+```
+O2  32.00    5.31E-26  2    0.2   2    5.58659E-5    2256.0    1.0      0.0
+N2  28.016   4.65E-26  2    0.2   2    0.1           3371.0    1.0      0.0
+O   16.00    2.65E-26  0    0.0   0    0.0           0.0       1.0      0.0
+N   14.008  2.325E-26  0    0.0   0    0.0           0.0       1.0      0.0
+NO  30.008   4.98E-26  2    0.2   2    7.14285E-4    2719.0    1.0      0.0
+O2+ 32.00    5.31E-26  2    0.2   2    5.58659E-5    2256.0    1.0      1.0
+N2+ 28.016   4.65E-26  2    0.2   2    1.90114E-5    3371.0    1.0      1.0
+O+  16.00    2.65E-26  0    0.0   0    0.0           0.0       1.0      1.0
+N+  14.008  2.325E-26  0    0.0   0    0.0           0.0       1.0      1.0
+NO+ 30.008   4.98E-26  2    0.2   2    7.14285E-4    2719.0    1.0      1.0
+e   0.001  9.10938188E-29 0 0.0   0    0.0           0.0       1.0     -1.0
+```
+
+**Keyword:** `Def_mixture:`  
+**Parameters:** `[s]mixname [s]spname [f]frac <additional components>`  
+Defines a mixure of different species, each with its own molar fraction. The sum of all molar fractions must equal 1. Mixtures are used by many other commands. For instance, a mixture can be used to identify a set of species to be injected in the domain. The name of the mixture `mixname` is defined here, followed by a list of species and the respective fraction. For instance, an air mixture could be defined by the parameters list `Air N2 0.78087 O2 0.20946 Ar 0.00934 CO2 0.00033`
+
+## Fluid electrons model
+
+If `PIC_type` is set to `hybrid`, electrons are represented as an inertia-less fluid, which acts as a nonlinear source term in Poisson's equation. The electron density follows the Boltzmann relation, $n_e = n_{e0} \exp \left(\frac{q_e (\phi-\phi_0)}{k_B T_{e0}} \right)$. The values of $n_{e0}$, $\phi_0$, and $T_{e0}$ are respectively the reference number density, potential, and temperature, and they must be set using the following keywords
+
+**Keyword:** `Fluid_electrons:`  
+**Parameters:** `[f]fluidn0 [f]fluidphi0 [f]fluidT0`  
+Specifies the reference density $n_{e0}$, potential $\phi_0$ and temperature $T_{e0}$ in the Boltzmann relation.
+
+**Keyword:** `Kappa_fluid:`  
+**Parameters:** `[b]kappafluid [i]kappaconstant`  
+By setting `[b]kappafluid` to `.TRUE.`, electrons will follow the Kappa distribution, which is another specific velocity distribution function that contains suprathermal tails based on the Kappa parameter `[i]kappaconstant` which requires to be larger than 2.
+
+## Collisions
+
+**Keyword:** `Collision_type:`  
+**Parameters:** `[s]colltype`  
+Specifies the type of collision algorithm to be used for particle-particle or for particle-background collisions. The user can choose between the following values for `colltype`:
+- `NONE` particle collisions are not computed
+- `DSMC` particle-particle collisions are computed using the classic No-Time-Counter algorithm, with cross section and scattering laws defined by the VSS model.
+- `MCC` 
+- `VAHEDI_MCC` particle-background collisions are computed using the algorithm by Vahedi and Surendra, with cross sections in tabulated form and isotropic scattering.
+- `VAHEDI_DSMC` particle-particle collisions are computed by considering tabulated collisional cross sections.
+- `BGK` performs particle collisions using the Bhatnagar-Gross-Krook collision operator, where particles relax towards a Maxwell-Boltzmann distribution at the local gas properties.
+
+
+
+**Keyword:** `BGK_sigma:`  
+**Parameters:** `[f]sigma`  
+Sets the cross section that is used in the BGK collision procedure to compute the collision frequency. To be used when `colltype` is set to `BGK`.
+
+**Keyword:** `DSMC_collisions_mixture:`  
+**Parameters:** `[s]dsmcmix`  
+Specifies a mixture whose species are tested for DSMC collisions. The mixture must have been defined using the `Def_mixture` keyword.
+
+**Keyword:** `VSS_parameters_file:`  
+**Parameters:**  `[s]vssfile`  
+Loads a file containing per-species parameters for the VSS cross-section model. For each species defined in the species file, `vssfile` must contain a line with the following format: `[s]species [f]dref [f]omega [f]Tref [f]alpha`, where `dref` and `Tref` are the reference diameter and temperature, `omega` is the temperature exponent, and `alpha` defines the scattering angle distribution.
+
+**Keyword:** `VSS_parameters_binary_file:`  
+**Parameters:**  `[s]vssbinfile`  
+Loads a file containing per-species-pair parameters for the VSS cross-section model. Each coefficient of the model is therefore entered in tables. The file `vssbinfile` must respect the following format:
+```
+[f]Tref
+
+[s]sp1 [s]sp2 [s]sp3 <additional species>
+
+[f]d11 [f]d12 [f]d13 <additional entries>
+       [f]d22 [f]d23 <additional entries>
+              [f]d33 <additional entries>
+                     <additional entries>
+
+[f]omega11 [f]omega12 [f]omega13 <additional entries>
+           [f]omega22 [f]omega23 <additional entries>
+                      [f]omega33 <additional entries>
+                                 <additional entries>
+					 
+[f]alpha11 [f]alpha12 [f]alpha13 <additional entries>
+           [f]alpha22 [f]alpha23 <additional entries>
+                      [f]alpha33 <additional entries>
+                                 <additional entries>
+```
+
+The first line is the reference temperature, which is the same for all species-pairs. The second line is the list of species, which establishes the order in which they appear in the tables (therefore independendent of the order they had in the species file).
+For instance, for an argon plasma, the file could look like this:
+```
+273.0
+
+Ar Ar+ e
+
+4.011e-10    5.522e-10    0.193e-10
+             8357.55e-10  8779.00e-10
+                          8357.55e-10
+
+0.722    0.619    -0.434
+         2.316    2.321
+                  2.316
+
+1.470    0.162    1.801
+         18.304   19.131
+                  18.304
+```
+
+
+**Keyword:** `Reactions_file:`  
+**Parameters:** `[s]reactfile`  
+Specifies the name of a file containing the definition of gas phase reactions. These can also include elastic processes when using tabulated cross sections. The content of the file is a list of reactions. Each of them must follow this syntax:
+```
+[s]R1 + [s]R2 --> [s]P1 + [s]P2 (+ [s]P3) (+ [s]P4)
+[s]type <additional parameters>
+```
+Where `R1, R2, P1, P2, ...` are the species names of reactants and products, which have to match what specified in the species file.
+Parameter `type` can take the values:
+- `lxcat` where the cross section is in tabulated form. It expects two additional parameters: `[f]Ea [s]lxcatfile`, where the first is the activation energy in eV, and the second is the name of the file containing the tabulated cross section. This file must respect the formatting provided by the LXCat database.
+- `tce` which tells the code to use the "total collision energy" method. This must be used in combination with collisional parameters provided with the VSS cross section model. The TCE method allows to reproduce reaction rates at equilibrium that follow the modified Arrhenius form. It expects three additional parameters: `[f]A [f]n [f]Ea`, which correspond to the parameters of the rate $k_f(T)=AT^ne^{-\frac{E_a}{kT}}$.
+- `constant` which imposes constant cross section with two additional parameters: `[f]Ea [f]constantcs`, where the second float input is the value of the constant cross section.
+
+In the case of a charge exchange reaction, the definition is the same, except for the type of arrow used: `-->` is replaced by `-CEX->`.
+
+**Keyword:** `MCC_background_dens:`  
+**Parameters:** `[f]mccnrho`  
+Specifies the total number density of the backgound gas when MCC collisions are used.
+
+**Keyword:** `MCC_background_Ttra:`  
+**Parameters:** `[f]mccTtr`  
+Specifies the translational temperature of the backgound gas when MCC collisions are used.
+
+**Keyword:** `MCC_background_mixture:`  
+**Parameters:** `[s]mixture`  
+Specifies the name of the mixture that should be used as backgound gas when MCC collisions are used.
+
+**Keyword:** `MCC_background_file:`  
+**Parameters:** `[s]mccfile`  
+Specifies a file containing a desnity map for the background species. The file should be in the VKT format, and use the same mesh as the one used in the current simulation. The code will look for fields following the pattern `nrho_mean_SP_ID`, where `SP_ID` is one of the species defined in the species file.
+
+# Boundary conditions
 
 ## Specifying boundary conditions (for unstructured grids)
 
@@ -175,6 +387,10 @@ A vector specifying the three components of the externally applied electric fiel
 **Parameters:** `[fff]bfield`  
 A vector specifying the three components of the externally applied magnetic field. This field is constant and applied to all particles in the domain.
 
+**Keyword:** `Solenoid_field:`  
+**Parameters:** `[f]x1 [f]y1 [f]x2 [f]y2 [i]nx [i]ny [f]Icoil`  
+When specified, computes the static magnetic field produced by a solenoid. This uses the law of Biot-Savart, and currently only works with 2D axisymmetric domains. The solenoid wire wraps around the x-axis, and consists of `nx` turns in the axial (x) direction and `ny` turns in the radial (y) direction. The total number of turns is the product of the two. The turns are equally distributed between coordinates `x1` and `x2` in the axial direction and `y1` and `y2` in the radial direction. The (signed) current flowing in the solenoid, in A, is specified by `Icoil`.
+
 **Keyword:** `Thermal_bath_bool:`  
 **Parameters:** `[b]thermalbath`  
 When set to `.TRUE.`, the code will re-sample the velocity of all particles from a Maxwell-Boltzmann distribution at the specified temperature. This is useful for example to check a chemistry mechanism in isothermal conditions.
@@ -204,9 +420,11 @@ Specifies the temperature of the boundary in case of diffuse boundary conditions
 Specifies whether particles should react at the boundary according to the reactions specified in the wall reactions file.
 
 
-## Data output
 
-### Output paths
+
+# Data output
+
+## Output paths
 ---
 
 **Keyword:** `Flowfield_output:`  
@@ -322,195 +540,9 @@ Reads a particle file with name `injectfile`. At each time step, particles are s
 Specifies the probability with which a particle is injected from the pool of particles loaded from file using the `Inject_from_file:` keyword at each time step. This parameter essentially controls the flow rate of particles in the domain.
 
 
-## Species and mixtures
-
-**Keyword:** `Species_file:`  
-**Parameters:** `[f]speciesfile`  
-Specifies the name of the file containing the list of all simulated species and their properties. Each line in this file represents a species, and it must be formatted as follows:
-`[s]name [f]molwt [f]molmass [i]rotdof [f]rotrel [i]vibdof [f]vibrel [f]vibtemp [f]spwt [f]charge`
-where:
-- `name` is a string representing the species. It will be used to identify the species in the other commands as well as in the output files.
-- `molwt` is the molecular mass in atomic mass units
-- `molmass` is the molecular mass in kg
-- `rotdof` is the number of rotational degrees of freedom
-- `rotrel` is the rotational relaxation number
-- `vibdof` is the number of vibrational degrees of freedom
-- `vibrel` is the vibrational relaxation number
-- `vibtemp` is the vibrational activation temperature
-- `spwt` is the species-specific particle weight, which multiplies the global particle weight specified with the `Fnum:` keyword.
-
-An example of species file for the 11-species air mixture:
-```
-O2  32.00    5.31E-26  2    0.2   2    5.58659E-5    2256.0    1.0      0.0
-N2  28.016   4.65E-26  2    0.2   2    0.1           3371.0    1.0      0.0
-O   16.00    2.65E-26  0    0.0   0    0.0           0.0       1.0      0.0
-N   14.008  2.325E-26  0    0.0   0    0.0           0.0       1.0      0.0
-NO  30.008   4.98E-26  2    0.2   2    7.14285E-4    2719.0    1.0      0.0
-O2+ 32.00    5.31E-26  2    0.2   2    5.58659E-5    2256.0    1.0      1.0
-N2+ 28.016   4.65E-26  2    0.2   2    1.90114E-5    3371.0    1.0      1.0
-O+  16.00    2.65E-26  0    0.0   0    0.0           0.0       1.0      1.0
-N+  14.008  2.325E-26  0    0.0   0    0.0           0.0       1.0      1.0
-NO+ 30.008   4.98E-26  2    0.2   2    7.14285E-4    2719.0    1.0      1.0
-e   0.001  9.10938188E-29 0 0.0   0    0.0           0.0       1.0     -1.0
-```
-
-**Keyword:** `Def_mixture:`  
-**Parameters:** `[s]mixname [s]spname [f]frac <additional components>`  
-Defines a mixure of different species, each with its own molar fraction. The sum of all molar fractions must equal 1. Mixtures are used by many other commands. For instance, a mixture can be used to identify a set of species to be injected in the domain. The name of the mixture `mixname` is defined here, followed by a list of species and the respective fraction. For instance, an air mixture could be defined by the parameters list `Air N2 0.78087 O2 0.20946 Ar 0.00934 CO2 0.00033`
-
-## Fluid electrons model
-
-If `PIC_type` is set to `hybrid`, electrons are represented as an inertia-less fluid, which acts as a nonlinear source term in Poisson's equation. The electron density follows the Boltzmann relation, $n_e = n_{e0} \exp \left(\frac{q_e (\phi-\phi_0)}{k_B T_{e0}} \right)$. The values of $n_{e0}$, $\phi_0$, and $T_{e0}$ are respectively the reference number density, potential, and temperature, and they must be set using the following keywords
-
-**Keyword:** `Fluid_electrons:`  
-**Parameters:** `[f]fluidn0 [f]fluidphi0 [f]fluidT0`  
-Specifies the reference density $n_{e0}$, potential $\phi_0$ and temperature $T_{e0}$ in the Boltzmann relation.
-
-**Keyword:** `Kappa_fluid:`  
-**Parameters:** `[b]kappafluid [i]kappaconstant`  
-By setting `[b]kappafluid` to `.TRUE.`, electrons will follow the Kappa distribution, which is another specific velocity distribution function that contains suprathermal tails based on the Kappa parameter `[i]kappaconstant` which requires to be larger than 2.
 
 
-## Collisions
-
-**Keyword:** `Collision_type:`  
-**Parameters:** `[s]colltype`  
-Specifies the type of collision algorithm to be used for particle-particle or for particle-background collisions. The user can choose between the following values for `colltype`:
-- `NONE` particle collisions are not computed
-- `DSMC` particle-particle collisions are computed using the classic No-Time-Counter algorithm, with cross section and scattering laws defined by the VSS model.
-- `MCC` 
-- `VAHEDI_MCC` particle-background collisions are computed using the algorithm by Vahedi and Surendra, with cross sections in tabulated form and isotropic scattering.
-- `VAHEDI_DSMC` particle-particle collisions are computed by considering tabulated collisional cross sections.
-- `BGK` performs particle collisions using the Bhatnagar-Gross-Krook collision operator, where particles relax towards a Maxwell-Boltzmann distribution at the local gas properties.
-
-
-
-**Keyword:** `BGK_sigma:`  
-**Parameters:** `[f]sigma`  
-Sets the cross section that is used in the BGK collision procedure to compute the collision frequency. To be used when `colltype` is set to `BGK`.
-
-**Keyword:** `DSMC_collisions_mixture:`  
-**Parameters:** `[s]dsmcmix`  
-Specifies a mixture whose species are tested for DSMC collisions. The mixture must have been defined using the `Def_mixture` keyword.
-
-**Keyword:** `VSS_parameters_file:`  
-**Parameters:**  `[s]vssfile`  
-Loads a file containing per-species parameters for the VSS cross-section model. For each species defined in the species file, `vssfile` must contain a line with the following format: `[s]species [f]dref [f]omega [f]Tref [f]alpha`, where `dref` and `Tref` are the reference diameter and temperature, `omega` is the temperature exponent, and `alpha` defines the scattering angle distribution.
-
-**Keyword:** `VSS_parameters_binary_file:`  
-**Parameters:**  `[s]vssbinfile`  
-Loads a file containing per-species-pair parameters for the VSS cross-section model. Each coefficient of the model is therefore entered in tables. The file `vssbinfile` must respect the following format:
-```
-[f]Tref
-
-[s]sp1 [s]sp2 [s]sp3 <additional species>
-
-[f]d11 [f]d12 [f]d13 <additional entries>
-       [f]d22 [f]d23 <additional entries>
-              [f]d33 <additional entries>
-                     <additional entries>
-
-[f]omega11 [f]omega12 [f]omega13 <additional entries>
-           [f]omega22 [f]omega23 <additional entries>
-                      [f]omega33 <additional entries>
-                                 <additional entries>
-					 
-[f]alpha11 [f]alpha12 [f]alpha13 <additional entries>
-           [f]alpha22 [f]alpha23 <additional entries>
-                      [f]alpha33 <additional entries>
-                                 <additional entries>
-```
-
-The first line is the reference temperature, which is the same for all species-pairs. The second line is the list of species, which establishes the order in which they appear in the tables (therefore independendent of the order they had in the species file).
-For instance, for an argon plasma, the file could look like this:
-```
-273.0
-
-Ar Ar+ e
-
-4.011e-10    5.522e-10    0.193e-10
-             8357.55e-10  8779.00e-10
-                          8357.55e-10
-
-0.722    0.619    -0.434
-         2.316    2.321
-                  2.316
-
-1.470    0.162    1.801
-         18.304   19.131
-                  18.304
-```
-
-
-**Keyword:** `Reactions_file:`  
-**Parameters:** `[s]reactfile`  
-Specifies the name of a file containing the definition of gas phase reactions. These can also include elastic processes when using tabulated cross sections. The content of the file is a list of reactions. Each of them must follow this syntax:
-```
-[s]R1 + [s]R2 --> [s]P1 + [s]P2 (+ [s]P3) (+ [s]P4)
-[s]type <additional parameters>
-```
-Where `R1, R2, P1, P2, ...` are the species names of reactants and products, which have to match what specified in the species file.
-Parameter `type` can take the values:
-- `lxcat` where the cross section is in tabulated form. It expects two additional parameters: `[f]Ea [s]lxcatfile`, where the first is the activation energy in eV, and the second is the name of the file containing the tabulated cross section. This file must respect the formatting provided by the LXCat database.
-- `tce` which tells the code to use the "total collision energy" method. This must be used in combination with collisional parameters provided with the VSS cross section model. The TCE method allows to reproduce reaction rates at equilibrium that follow the modified Arrhenius form. It expects three additional parameters: `[f]A [f]n [f]Ea`, which correspond to the parameters of the rate $k_f(T)=AT^ne^{-\frac{E_a}{kT}}$.
-- `constant` which imposes constant cross section with two additional parameters: `[f]Ea [f]constantcs`, where the second float input is the value of the constant cross section.
-
-In the case of a charge exchange reaction, the definition is the same, except for the type of arrow used: `-->` is replaced by `-CEX->`.
-
-**Keyword:** `MCC_background_dens:`  
-**Parameters:** `[f]mccnrho`  
-Specifies the total number density of the backgound gas when MCC collisions are used.
-
-**Keyword:** `MCC_background_Ttra:`  
-**Parameters:** `[f]mccTtr`  
-Specifies the translational temperature of the backgound gas when MCC collisions are used.
-
-**Keyword:** `MCC_background_mixture:`  
-**Parameters:** `[s]mixture`  
-Specifies the name of the mixture that should be used as backgound gas when MCC collisions are used.
-
-**Keyword:** `MCC_background_file:`  
-**Parameters:** `[s]mccfile`  
-Specifies a file containing a desnity map for the background species. The file should be in the VKT format, and use the same mesh as the one used in the current simulation. The code will look for fields following the pattern `nrho_mean_SP_ID`, where `SP_ID` is one of the species defined in the species file.
-
-## Domain partitioning
-
-**Keyword:** `Partition_style:`  
-**Parameters:** `[s]style`  
-Specifies the way that the cells are distributed between MPI processes. The user can choose between the following options:
-- `stripsx`, `stripsy`, `stripsz` cells distributed in strips along x, y, and z
-- `slicesx` cells distributed in slices around the x axis, meaning according to the aximuthal coordinate $\theta=\text{atan2}(y,z)$.
-- `slicesz` cells distributed in slices around the z axis, meaning according to the aximuthal coordinate $\theta=\text{atan2}(y,x)$.
-The partition can be done uniformly based only on the coordinates, or by weighting cells such that every process has the same amount of particles.
-
-**Keyword:** `Load_balance:`  
-**Parameters:** `[b]loadbalance`  
-Specifies whether cells should be distributed simply based on the position of their centroid or by weighting them by the number of particles they contain.
-
-**Keyword:** `Load_balance_every:`  
-**Parameters:** `[i]balanceevery`  
-Specifies every how many time steps cells should be re-assinged to MPI processes for dynamic load balancing. This is activated only if `loadbalance` is set to `.TRUE.`
-
-
-**Keyword:** `Solenoid_field:`  
-**Parameters:** `[f]x1 [f]y1 [f]x2 [f]y2 [i]nx [i]ny [f]Icoil`  
-When specified, computes the static magnetic field produced by a solenoid. This uses the law of Biot-Savart, and currently only works with 2D axisymmetric domains. The solenoid wire wraps around the x-axis, and consists of `nx` turns in the axial (x) direction and `ny` turns in the radial (y) direction. The total number of turns is the product of the two. The turns are equally distributed between coordinates `x1` and `x2` in the axial direction and `y1` and `y2` in the radial direction. The (signed) current flowing in the solenoid, in A, is specified by `Icoil`.
-
-## PETSc linear solver settings
-
-Additional options for the linear solver can be specified as command-line arguments when the executable is launched. Here we recall some useful ones, from PETSc's User Guide:
-- `-ksp_max_it` 	maximum number of linear iterations
-- `-ksp_rtol` relative tolerance used in default determination of convergence, i.e. if residual norm decreases by this factor than convergence is declared
-- `-ksp_atol` absolute tolerance used in default convergence test, i.e. if residual norm is less than this then convergence is declared 
-- `-pc_type` set which type of precondioner to use for the Krylov solver, for instance `bjacobi`.
-For the nonlinear solver:
-- `-snes_atol` absolute tolerance of residual norm for the nonlinear solver
-- `-snes_rtol` relative decrease in tolerance norm from initial for the nonlinear solver
-- `-snes_max_it` maximum number of iterations for the nonlinear solver
-- `-snes_test_jacobian` compare the user provided Jacobian with one computed via finite differences to check for errors. If a threshold is given, display only those entries whose difference is greater than the threshold
-- `-snes_test_jacobian_view` display the user provided Jacobian, the finite difference Jacobian and the difference between them to help users detect the location of errors in the user provided Jacobian
-
-## Deprecated / not working
+# Deprecated / not working
 These are keywords that were once supported but have been superseded by a newer version. Their use is discouraged.
 
 `Boundaries_inject_bool:` `Boundaries_inject_which_bool:` `Boundaries_inject_dens:` `Boundaries_inject_vel:` `Boundaries_inject_Ttra:` `Boundaries_inject_Trot:` `Boundaries_inject_Tvib:` `Boundaries_inject_mixture:` `Linesource_bool:` `Linesource_center:` `Linesource_length_y:` `Linesource_dens:` `Linesource_vel:` `Linesource_Ttra:` `Linesource_Trot:` `Linesource:` `Wall:` `Bool_dump_fluxes:` `Dump_traj_start:` `Dump_traj_number:` `Fluxes_dump_output:` `Partition_num_blocks:` `Colocated_electrons:` `SNES_rtol:` `Bool_radial_weighting:`
