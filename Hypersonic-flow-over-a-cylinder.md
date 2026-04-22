@@ -1,6 +1,6 @@
-## Introduction
+This is a basic tutorial on the use of the DSMC functionality of Pantera. The relevant setup files of this test case can be found in the folder [01_hypersonic_flow_over_cylinder](https://github.com/vonkarmaninstitute/pantera-pic-dsmc/tree/pantera-unstructured-petsc/doc/tutorials/01_hypersonic_flow_over_cylinder). For more tutorials, visit the [tutorials page](Tutorials).
 
-This is a basic tutorial on the use of the DSMC functionality of Pantera. For more tutorials, visit the [tutorials page](Tutorials).
+## Introduction
 
 The test case under study is the 2D hypersonic flow of argon over a cylinder. It is inspired by the results shown in the [PhD thesis of Andrew J. Lofthouse](https://ngpdlab.engin.umich.edu/files/papers/Lofthouse.pdf). The case selected has $`\text{Kn}_\infty=0.25`$, $`\text{M}_\infty=25`$. The simulation parameters and boundary conditions are summarized in the following tables.
 
