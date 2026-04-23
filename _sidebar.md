@@ -11,3 +11,4 @@
   - [Axisymmetric simulations](Axisymmetric-simulations)
   - [Radial particle weighting](Radial-particle-weighting)
   - [Nonuniform rectilinear grids](Nonuniform-rectilinear-grids)
+- [Features wishlist](Features-wishlist)
