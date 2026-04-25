@@ -1,7 +1,280 @@
+This tutorial case is intended to show the user how to setup a plasma simulation using hybrid PIC approach, i.e. simulating electrons as equilibrium fluid through Boltzmann relation. All the setup files of this test case can be found in the tutorials folder [02_charged_drag_on_sphere](https://github.com/vonkarmaninstitute/pantera-pic-dsmc/tree/pantera-unstructured-petsc/doc/tutorials/02_charged_drag_on_sphere). For more tutorials, visit the [tutorials page](Tutorials).
+
 ## Introduction
 
-This tutorial case is intended to show the user how to setup a plasma simulation using hybrid approach, i.e. simulating electrons . 
-
-This example is inspired by the paper of [C. Capon _et al_., 2019](https://www.researchgate.net/publication/335006152_Early_experimental_ionosphere_drag_measurements_compared_with_numerical_predictions_using_pdFOAM) that did a numerical reconstruction of original experiment on charged drag by [E. D. Knechtel and W. C. Pitts, 1964](https://arc.aiaa.org/doi/abs/10.2514/3.2515). Charged drag comes from the interaction of charged particles and charged objects, sphere in this case, through electrostatic fields. The aim of this example is to reproduce the same result as in the paper by building the Pantera simulation step-by-step. This setup consists of hybrid Particle-in-Cell method, i.e. simulating electrons as fluid and other species (mainly ions) as particles while solving for the Poisson equation. This also includes the computation of the drag forces on any solid body using boundary analysis, either from direct collisions or from the electrostatic interaction.
+This example is inspired by the paper of [C. Capon _et al_., 2019](https://www.researchgate.net/publication/335006152_Early_experimental_ionosphere_drag_measurements_compared_with_numerical_predictions_using_pdFOAM) [1] that did a numerical reconstruction of original experiment on charged drag by [E. D. Knechtel and W. C. Pitts, 1964](https://arc.aiaa.org/doi/abs/10.2514/3.2515) [2] where a conductive sphere is exposed to an energetic plasma beam. Charged drag comes from the interaction of charged particles and charged objects, sphere in this case, through electrostatic fields. The aim of this example is to reproduce the same result as in the paper by building the Pantera simulation step-by-step. This setup consists of hybrid Particle-in-Cell method, i.e. simulating electrons as fluid and other species (mainly ions) as particles while solving for the Poisson equation. This also includes the computation of the drag forces (either from direct collisions or from the electrostatic interaction) on any solid body using boundary analysis through separate script.
 
 
+## Physical considerations
+
+The accelerated beam consists of energetic mercury ions and electrons. The paper from the original experiment [2] states following parameters of the beam
+
+| Boundary (beam) conditions | |
+| --- | --- |
+| $`n_\infty`$ | 10<sup>14</sup> m<sup>-3</sup> |
+| $`M_\infty`$ | 20 |
+| $`U_\infty`$ | 10 km/s |
+| $`T_\infty`$ | 3000 K |
+
+Within a chamber, they placed a conductive sphere of a given radius which was electrically biased with respect to the plasma. In our case, we select one value of the possible voltages the sphere acquires accordingly
+
+| Sphere conditions | |
+| --- | --- |
+| $`r_{1/2}`$ | 9.5 / 12.5 cm |
+| $`T_\mathrm{s}`$ | 300 K |
+| $`\phi_\mathrm{s}`$ | - 100 V |
+
+The electron part is assumed to have following parameters
+| Electron parameters | |
+| --- | --- |
+| $`n_\infty`$ | 10<sup>14</sup> m<sup>-3</sup> |
+| $`T_\infty`$ | 3000 K |
+| $`\phi_0`$ | 0 V |
+where $`\phi_0`$ is the reference potential that will be used for the numerical settings of the electron fluid model.
+
+In this case, to assure our simulation is stable, we have to consider all the numerical constraints
+
+
+## Pantera input files
+
+Pantera needs a main input file that contains the setup for the simulation, including numerical parameters, emitting surfaces and species properties and it also requires a .su2 file with generated mesh for the simulation.
+
+The file is read line-by-line. Lines that start with "!" are considered comments and are therefore discarded. Generally the order in which the lines appear doesn't matter, but there are some exceptions, so try to keep the ordering shown in this example.
+
+We can now go through the file one section at the time.
+
+### Mesh generation
+
+We show how to generate a mesh file in .su2 format using GMSH. We assume a 2D axisymmetric domain with a sphere of radius $`r_1 = 9.5 \ \text{mm}`$ (as given by the experimental setup, although $`r_2 = 12.5 \ \text{mm}`$ can be also used) as shown in the picture below. Here we assume the flow or mercury plasma beam from the left boundary, while top and right boundary are taken as open boundary.
+
+<img width="550" height="250" alt="Screenshot from 2026-04-23 09-35-55" src="https://github.com/user-attachments/assets/632e608b-dcdb-40ba-bb3a-a5d19567f6b8" />
+
+The mesh is generated from the mesh.geo file with the following input (while taking in account the domain constraints from physical considerations):
+~~~
+// INPUT FOR MESH.GEO FILE
+
+upstream_distance = -0.045;
+downstream_distance = 0.08;
+domain_width = 0.035;
+
+sphere_radius = 0.0095;
+
+cell_size_sphere = 0.0003; // Cell size on the sphere
+cell_size_boundary = 0.005; // Cell size extending to domain boundaries
+
+// ----- MESH ----- //
+Point(1) = {upstream_distance, 0., 0., cell_size_boundary};
+Point(2) = {downstream_distance, 0., 0., cell_size_boundary};
+Point(3) = {downstream_distance, domain_width, 0., cell_size_boundary};
+Point(4) = {upstream_distance, domain_width, 0., cell_size_boundary};
+
+Point(5) = {-sphere_radius, 0., 0., cell_size_sphere};
+Point(6) = {0., sphere_radius, 0., cell_size_sphere};
+Point(7) = {sphere_radius, 0., 0., cell_size_sphere};
+Point(8) = {0., 0., 0., cell_size_sphere};
+
+Line(1) = {1,5};
+Circle(2) = {5, 8, 6};
+Circle(3) = {6, 8, 7};
+Line(4) = {7,2};
+Line(5) = {2,3};
+Line(6) = {3,4};
+Line(7) = {4,1};
+
+Curve Loop(8) = {1,2,3,4,5,6,7};
+Plane Surface(9) = {8};
+
+Physical Curve("Sphere", 14) = {2, 3};
+//+
+Physical Curve("Inlet", 10) = {7};
+//+
+Physical Curve("Outlet", 11) = {5};
+//+
+Physical Curve("Top", 13) = {6};
+//+
+Physical Curve("Symmetry", 15) = {1,4};
+//+
+Physical Surface("Domain", 16) = {9};
+
+~~~
+where the physical groups will be used for boundary condition definition in the Pantera input file.
+
+
+
+### Simulation settings
+We can now proceed to the actual input file as follows
+
+~~~
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!                 Input file for PANTERA                                !!!!
+!!!!                                                                       !!!!
+!!!! The program reads is line by line, and when it finds a known line, it !!!!
+!!!! reads and saves the value in the next one.                            !!!!
+!!!! All other lines are ignored (you can comment etc).                    !!!!
+!!!! You can put trailing comments on lines, starting with "!" symbol:     !!!!
+!!!! the program will remove them before checking the content of a line.   !!!!
+!!!!                                                                       !!!!
+!!!! All units are SI [m, kg, s, ...]                                      !!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+
+! ========= Computational domain and grid ===========
+Dimensions:
+2
+Axisymmetric:
+.TRUE.
+Number_of_cells:
+1    1    1
+Domain_limits:
+-0.1    0.1    0.    0.5    -0.5   0.5 ! xmin[m] xmax[m] ymin[m] ymax[m] zmin[rad] zmax[rad]
+Domain_periodicity:
+.FALSE.   .FALSE.   .FALSE.
+Domain_specular:
+.FALSE.    .FALSE.    .TRUE.    .FALSE. ! Here ymin is set to .TRUE. for axisymmetric case
+Domain_diffuse:
+.FALSE.    .FALSE.    .FALSE.   .FALSE.
+
+! PIC Settings, we choose 'hybrid' to include electron fluid model
+PIC_type:
+hybrid
+
+Mesh_file_SU2:
+'./mesh.su2'
+
+Partition_style:
+stripsx !strips in x direction
+
+! specify all paths or just "All_output_path:" + path
+All_output_path:
+'./dumps/'
+~~~
+
+
+~~~
+! ========= Numerical parameters ====================
+
+Fnum:  ! ratio of real-to-simulated particles
+4e3
+Timestep:
+1e-8
+Number_of_timesteps:
+3000
+Stats_every: ! screen output every th timestep
+10
+Save_initial_timestep:
+.TRUE.
+
+RNG_seed:
+15950
+
+Binary_output:
+.TRUE.
+
+
+Dump_grid_start:
+0
+Dump_grid_avgevery: ! average flow field every th time step
+1
+Dump_grid_numavgs:  ! how many averages before saving
+100
+
+Dump_bound_start:
+0
+Dump_bound_avgevery: ! average values on boundaries every th time step
+1
+Dump_bound_numavgs:  ! how many averages before saving
+100
+
+Dump_part_start: ! start dumping particles
+1000000
+Dump_part_every: ! dumping particles every th timestep
+1000000
+
+Perform_checks: ! .csv files -- saves integral quantitites (moments, etc)
+.FALSE.
+
+Domain_type:
+Domain fluid 1.0
+~~~
+
+
+~~~
+! ========= Multispecies ==============================
+
+Species_file:
+'mercury_exp.species'
+
+! First: name   second: specie     third: molecular fraction    (if more: +specie - fraction)
+Def_mixture:
+Ions Hg+ 1.0
+
+Def_mixture:
+Neutrals Hg 1.0
+
+! ========= Collisions ==============================
+
+Collision_type: ! [MCC / DSMC / BGK / NONE]
+NONE
+
+Wall_reactions_file:
+mercury_exp.wall
+
+
+! ========= Initial particle seed ===================
+
+! mixture   density     3 components velocity   3 components temperature    rotational_temp     vibrational_temp
+Initial_particles:
+Ions   1e14    10000.    0.0    0.    3000.    3000.    3000.    0.    0.
+
+! Settings for fluid electrons when choosing 'hybrid' PIC type
+! n0   phi0    Te0
+Fluid_electrons:
+1e14    0.  32180.
+~~~
+
+
+~~~
+! ========= Boundary emit conditions ================
+Boundary_emit:
+    Inlet   Ions    1e14  10000.  0.  0.  3000.   0. 0.
+Boundary_emit:
+    Top   Ions    1e14  10000.  0.  0.  3000.   0. 0.
+
+
+! ========= Boundary conditions =====================
+
+! BC for electrostatic potential
+Boundary_condition:
+    Inlet   dirichlet 0.0
+
+Boundary_condition:
+    Outlet  neumann 0.0
+
+Boundary_condition:
+    Top neumann 0.0
+
+Boundary_condition:
+    Symmetry neumann 0.0
+
+! BC for sphere with particle BC
+Boundary_condition: ! Potential of the sphere with respect to the beam
+    Sphere dirichlet -100.
+
+Boundary_condition: ! Particles diffusively scatter on the sphere with a temperature of 300 K
+    Sphere diffuse 300.
+
+Boundary_condition: ! Particle reactions on wall using 'Wall_reactions_file'
+    Sphere react
+~~~
+
+## Running the simulation
+
+You should have a version of MPI installed on your machine and compiled Pantera.
+
+In the same folder where you have pantera.exe, you should also have a folder named "dumps", and the three input files "input", "ar.species", and "arlofthouse.vss" and the generated ".su2" mesh file. You can then run the simulation with
+
+`mpirun -np [number of processes] ./pantera.exe`
+
+## Results
+
+The flow field quantities are written directly in the VTK format, and can be visualized using [Paraview](https://www.paraview.org/). The results should be in very good agreement with those of Lofthouse.
