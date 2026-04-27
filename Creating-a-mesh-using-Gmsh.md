@@ -1,4 +1,4 @@
-Pantera can use unstructured meshes of triangles and tetrahedra in 2D and 3D. It currently supports the SU2 file format. Meshes can be generated using the open-source software [Gmsh](https://gmsh.info/), developed by Christophe Geuzaine and Jean-François Remacle at the University of Liège.
+Pantera can use unstructured meshes of triangles and tetrahedra in 2D and 3D, together with 1D meshes using lines. It currently supports the MSH2 and SU2 file format. Meshes can be generated using the open-source software [Gmsh](https://gmsh.info/), developed by Christophe Geuzaine and Jean-François Remacle at the University of Liège.
 
 Extensive documentation on the use of Gmsh can be found in the [User's Guide](https://gmsh.info/doc/texinfo/gmsh.html), here we will give an example of the generation of a simple mesh, and how to perform static and adaptive mesh refinement.
 
@@ -95,7 +95,7 @@ The result should look like the following:
 
 ![image](uploads/cbeda4de4ea2358242d542fcfae87cf1/image.png)
 
-To save the mesh, select File->Export, then the SU2 format, and finally check the "Save all elements" check box.
+To save the mesh, select File->Export, then the MSH (Version 2, ASCII) or SU2 format. For SU2 format, it is important to check the "Save all elements" option.
 
 ## Dynamic mesh adaptation
 
