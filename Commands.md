@@ -58,9 +58,13 @@ Specifies the number of cells in each coordinate direction. For 1D and 2D simula
 **Parameters:** `[s]filename`  
 Specifies the name of the file which contains the definition for nonuniform cartesian grids. TODO: file specs
 
+**Keyword:** `Mesh_file:`  
+**Parameters:** `[s]filename`  
+Specifies the name of the file of the mesh in the MSH2 (.msh) format. Pantera will try to load an unstructured mesh of line, triangles or tetradedra with 1, 2 or 3 dimensions, according to what specified in the `Dimensions` keyword. This keyword should therefore appear before in the input file. Such mesh can be generated from a software such as Gmsh. Please see [Gmsh wiki page](Creating-a-mesh-using-Gmsh) for a guide how to create unstructured mesh.
+
 **Keyword:** `Mesh_file_SU2:`  
 **Parameters:** `[s]filename`  
-Specifies the name of the file of the mesh in the SU2 format. Pantera will try to load an unstructured mesh of triangles or tetradedra with 2 or 3 dimensions, according to what specified in the `Dimensions` keyword. This keyword should therfore appear before in the input file. Such mesh can be generated from a software such as Gmsh. Please see [Gmsh wiki page](Creating-a-mesh-using-Gmsh) for a guide how to create unstructured mesh.
+Specifies the name of the file of the mesh in the SU2 format. Pantera will try to load an unstructured mesh as in the previous case with MSH depending on the dimension set in the input file.
 
 ## Domain partitioning
 
