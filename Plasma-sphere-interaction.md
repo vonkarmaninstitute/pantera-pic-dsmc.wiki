@@ -24,22 +24,44 @@ Within a chamber, they placed a conductive sphere of a given radius which was el
 | $`T_\mathrm{s}`$ | 300 K |
 | $`\phi_\mathrm{s}`$ | - 100 V |
 
-The electron part is assumed to have following parameters
+The electron part of the beam is assumed to have following parameters
 | Electron parameters | |
 | --- | --- |
-| $`n_\infty`$ | 10<sup>14</sup> m<sup>-3</sup> |
-| $`T_\infty`$ | 3000 K |
+| $`n_\mathrm{e}`$ | 10<sup>14</sup> m<sup>-3</sup> |
+| $`T_\mathrm{e}`$ | 32810 K |
 | $`\phi_0`$ | 0 V |
-where $`\phi_0`$ is the reference potential that will be used for the numerical settings of the electron fluid model.
 
-In this case, to assure our simulation is stable, we have to consider all the numerical constraints
+where $`\phi_0`$ is the reference potential, which is assumed to be 0 V for undisturbed plasma in infinity.
 
+In this case, to assure our simulation is stable, we have to consider all the numerical constraints. Due to the fast movements and oscillations of electrons (due to their much lower mass then heavy ions), one has to resolve spatially the electron Debye length
+
+$` \large \lambda_\mathrm{D} = \left(\frac{\varepsilon_0 k T_\mathrm{e}}{n_\mathrm{e} e^2}\right)^{\frac{1}{2}} \approx 1.2 \ \mathrm{mm}`$
+
+The stability condition requires that the size of the cell within domain should be generally $\Delta x < \large \lambda_{\mathrm{D}}$, but in practice, $\Delta x = \large \lambda_{\mathrm{D}} / 4$ is usually preferred.
+
+Moreover, the time stepping needs to be fine enough to resolve the electron plasma oscillations given by
+
+$` \large \omega_p = \left( \frac{n_\mathrm{e} e^2}{\varepsilon_0 m_\mathrm{e}} \right)^{\frac{1}{2}} \quad \rightarrow \quad \omega_p^{-1} \approx 1.8 \ \mathrm{ns}`$
+
+It is usually recommended to introduce temporal stability condition $\omega_p \Delta t = 0.2$. However, these constraints for both cases, when simulating plasma dynamics and interactions, are quite heavy for numerical simulations and might require more computational resources. One of the ways how to overcome these constraints is to model electrons as equilibrium fluid through Boltzmann relation as follows
+
+$` n_{\mathrm{e}} \left(\phi\right) = n_0 \exp\left(\frac{e (\phi-\phi_0)}{k T_0} \right) `$
+
+where $n_0 = 10^{14} \ \mathrm{m}^3$ is the reference density, $T_0 = 32810 \ \mathrm{K}$ is the reference temperature and $\phi_0 = 0 \ \mathrm{V}$ is the reference potential in infinity. This relation essentially assumes thermal equilibrium within the electric field for which is solved self-consistently through the Poisson equation. 
+
+Finally, we can drop most of the constraints tied to the electron motion and focus mostly on the energetic ion motion, although the Debye length still needs to be resolved in the vicinity of the sphere that will interact with the plasma flow. Later it will be shown in the geometric files, that we maintain a fine mesh only in the vicinity of the sphere while towards boundaries, we are allowed to mesh the domain with larger size cells. To sum it up, we come to the main constraints that need to be satisfied for the simulation of plasma-sphere interaction
+
+| Constraints | |
+| --- | --- |
+| $`\Delta x_\text{min} = 0.25 \lambda_\mathrm{D}`$ | 0.3 mm |
+| $`\Delta x_\text{max}`$ | 5 mm |
+| $`\Delta t  U_{\infty} / x_\text{min}`$ | $`\Delta t =`$ 10 ns |
 
 ## Pantera input files
 
 Pantera needs a main input file that contains the setup for the simulation, including numerical parameters, emitting surfaces and species properties and it also requires a .su2 file with generated mesh for the simulation.
 
-The file is read line-by-line. Lines that start with "!" are considered comments and are therefore discarded. Generally the order in which the lines appear doesn't matter, but there are some exceptions, so try to keep the ordering shown in this example.
+The file is read line-by-line. Lines that start with "!" are considered comments and are therefore discarded. Generally, the order in which the lines appear doesn't matter, but there are some exceptions, so try to keep the ordering shown in this example.
 
 We can now go through the file one section at the time.
 
@@ -53,6 +75,7 @@ The mesh is generated from the mesh.geo file with the following input (while tak
 ~~~
 // INPUT FOR MESH.GEO FILE
 
+// Domain parameters //
 upstream_distance = -0.045;
 downstream_distance = 0.08;
 domain_width = 0.035;
@@ -85,24 +108,22 @@ Curve Loop(8) = {1,2,3,4,5,6,7};
 Plane Surface(9) = {8};
 
 Physical Curve("Sphere", 14) = {2, 3};
-//+
 Physical Curve("Inlet", 10) = {7};
-//+
 Physical Curve("Outlet", 11) = {5};
-//+
 Physical Curve("Top", 13) = {6};
-//+
 Physical Curve("Symmetry", 15) = {1,4};
-//+
 Physical Surface("Domain", 16) = {9};
-
 ~~~
 where the physical groups will be used for boundary condition definition in the Pantera input file.
 
+The generated mesh should be then exported in .msh format of version 2 in ASCII format, which is supported by Pantera. SU2 format can be used as well, but in this case the user needs to check the 'Save all elements' option. In terminal, for the former, this is easily done with
+
+`$ gmsh mesh.geo -2 -format msh2`
 
 
-### Simulation settings
-We can now proceed to the actual input file as follows
+
+### Simulation settings for input file
+We can now proceed to the actual input file. The input file will consist of several keywords to set up the proper domain, boundary conditions and species-specific parameters. Please refer to [commands](Commands) wiki page to get a full description of all the keywords mentioned below
 
 ~~~
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -138,8 +159,8 @@ Domain_diffuse:
 PIC_type:
 hybrid
 
-Mesh_file_SU2:
-'./mesh.su2'
+Mesh_file:
+'./mesh.msh'
 
 Partition_style:
 stripsx !strips in x direction
@@ -148,7 +169,9 @@ stripsx !strips in x direction
 All_output_path:
 './dumps/'
 ~~~
+where `PIC_type:` chooses the solver used for simulating electrostatic interaction, the value `hybrid` essentially allows for electrons to be modelled as equilibrium fluid.
 
+`Mesh_file:` requires path to the generated mesh. In case of .su2 mesh file, keyword 'Mesh_file_SU2:' is used.
 
 ~~~
 ! ========= Numerical parameters ====================
@@ -196,7 +219,7 @@ Perform_checks: ! .csv files -- saves integral quantitites (moments, etc)
 Domain_type:
 Domain fluid 1.0
 ~~~
-
+where `Domain_type:` defines the main domain part in which we solve for particles.
 
 ~~~
 ! ========= Multispecies ==============================
@@ -229,9 +252,9 @@ Ions   1e14    10000.    0.0    0.    3000.    3000.    3000.    0.    0.
 ! Settings for fluid electrons when choosing 'hybrid' PIC type
 ! n0   phi0    Te0
 Fluid_electrons:
-1e14    0.  32180.
+1e14    0.  32810.
 ~~~
-
+'Fluid_electrons' keyword is the main part in which we set the following properties of the electron fluid. This is only accepted when `PIC_type` is set to hybrid
 
 ~~~
 ! ========= Boundary emit conditions ================
@@ -266,6 +289,7 @@ Boundary_condition: ! Particles diffusively scatter on the sphere with a tempera
 Boundary_condition: ! Particle reactions on wall using 'Wall_reactions_file'
     Sphere react
 ~~~
+`Boundary_condition:` sets boundary condition for either electrostatic potential or particles. For the elecrostatic potential, this 
 
 ## Running the simulation
 
