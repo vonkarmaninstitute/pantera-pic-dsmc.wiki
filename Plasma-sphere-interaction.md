@@ -20,7 +20,7 @@ Within a chamber, they placed a conductive sphere of a given radius which was el
 
 | Sphere conditions | |
 | --- | --- |
-| $`r_{1/2}`$ | 9.5 / 12.5 cm |
+| $`r_{1/2}`$ | 9.5 / 12.5 mm |
 | $`T_\mathrm{s}`$ | 300 K |
 | $`\phi_\mathrm{s}`$ | - 100 V |
 
