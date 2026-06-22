@@ -1,4 +1,4 @@
-This tutorial case is intended to show the user how to setup a plasma simulation using hybrid PIC approach, i.e. simulating electrons as equilibrium fluid through Boltzmann relation. All the setup files of this test case can be found in the tutorials folder [02_charged_drag_on_sphere](https://github.com/vonkarmaninstitute/pantera-pic-dsmc/tree/pantera-unstructured-petsc/doc/tutorials/02_charged_drag_on_sphere). For more tutorials, visit the [tutorials page](Tutorials).
+This tutorial case is intended to show the user how to setup a plasma simulation using hybrid PIC approach, i.e. simulating electrons as equilibrium fluid through Boltzmann relation. All the setup files of this test case can be found in the tutorials folder [02_charged_drag_on_sphere](https://github.com/vonkarmaninstitute/pantera-pic-dsmc/tree/pantera-unstructured-petsc/examples/02_charged_drag_on_sphere). For more tutorials, visit the [tutorials page](Tutorials).
 
 ## Introduction
 
