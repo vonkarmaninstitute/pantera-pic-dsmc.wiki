@@ -1,4 +1,4 @@
-This is a basic tutorial on the use of the DSMC functionality of Pantera. The relevant setup files of this test case can be found in the folder [01_hypersonic_flow_over_cylinder](https://github.com/vonkarmaninstitute/pantera-pic-dsmc/tree/pantera-unstructured-petsc/doc/tutorials/01_hypersonic_flow_over_cylinder). For more tutorials, visit the [tutorials page](Tutorials).
+This is a basic tutorial on the use of the DSMC functionality of Pantera. The relevant setup files of this test case can be found in the folder [01_hypersonic_flow_over_cylinder](https://github.com/vonkarmaninstitute/pantera-pic-dsmc/tree/pantera-unstructured-petsc/examples/01_hypersonic_flow_over_cylinder). For more tutorials, visit the [tutorials page](Tutorials).
 
 ## Introduction
 
